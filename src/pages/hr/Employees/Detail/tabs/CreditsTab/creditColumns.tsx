@@ -67,6 +67,7 @@ export const getCreditColumns = ({
     title: "Status",
     dataIndex: "status",
     valueType: "select",
+    initialValue: "active",
     valueEnum: {
       active: { text: "active" },
       completed: { text: "completed" },
