@@ -48,14 +48,14 @@ export const getCreditColumns = ({
     dataIndex: "start_month",
     search: false,
     sorter: true,
-    renderText: (_, row) => dayjs(row.start_month).format("MMM YY"),
+    renderText: (_, row) => dayjs(row.start_month).format("MMM YYYY"),
   },
   {
     title: "Paid Off",
     dataIndex: "paid_off_on",
     search: false,
     renderText: (_, row) =>
-      row.paid_off_on ? dayjs(row.paid_off_on).format("MMM YY") : "",
+      row.paid_off_on ? dayjs(row.paid_off_on).format("MMM YYYY") : "",
   },
   {
     title: "Comments",
