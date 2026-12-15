@@ -33,7 +33,7 @@ export const getCreditColumns = ({
     search: false,
   },
   {
-    title: "Credit Amount",
+    title: "Credit",
     dataIndex: "credit_amount",
     search: false,
   },
@@ -44,7 +44,7 @@ export const getCreditColumns = ({
     sorter: true,
   },
   {
-    title: "Start Month",
+    title: "Start",
     dataIndex: "start_month",
     search: false,
     sorter: true,
@@ -68,6 +68,9 @@ export const getCreditColumns = ({
     dataIndex: "status",
     valueType: "select",
     initialValue: "active",
+    fieldProps: {
+      allowClear: false,
+    },
     valueEnum: {
       active: { text: "active" },
       completed: { text: "completed" },

@@ -97,6 +97,7 @@ export default function CreditFormModal({
       <ProFormDigit
         name="nr_months"
         label="Number of Months"
+        initialValue={3}
         width="md"
         rules={[{ required: true, message: "Number of months is required" }]}
         fieldProps={{ min: 1, max: 24, step: 1, precision: 0 }}
@@ -106,7 +107,8 @@ export default function CreditFormModal({
         name="start_month"
         label="Start Month"
         width="md"
-        fieldProps={{ picker: "month", format: "MMM YY" }}
+        initialValue={dayjs().startOf("month")}
+        fieldProps={{ picker: "month", format: "MMM YYYY" }}
         transform={(value: dayjs.ConfigType) => ({
           start_month: dayjs(value).startOf("month").format("YYYY-MM-DD"),
         })}
