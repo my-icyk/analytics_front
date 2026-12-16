@@ -10,6 +10,7 @@ import type {
   EmployeeFilters,
 } from "@/types/hr";
 import type { PageQuery, PageResult } from "@/types/api";
+import { LookupOption } from "@/types/common";
 
 const BASE = "/api/v1/hr/employees";
 
@@ -21,6 +22,12 @@ export function getEmployees(params: PageQuery & EmployeeFilters) {
 
 export function getEmployee(employee_id: string) {
   return request<Employee>(`${BASE}/${employee_id}`);
+}
+
+export function getEmployeeLookup(search?: string) {
+  return request<LookupOption[]>(`${BASE}/lookup`, {
+    params: { search },
+  });
 }
 
 export async function getCredits(
