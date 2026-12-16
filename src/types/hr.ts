@@ -48,6 +48,7 @@ export type CreditListResponse = {
 };
 
 export type CreditFilters = {
+  employee_id?: number;
   status?: "active" | "completed" | "cancelled" | "paid_off";
 };
 
@@ -57,6 +58,7 @@ export type CreditPageResult = {
 };
 
 export type CreditCreate = {
+  employee_id: number;
   credit_amount: number | string;
   nr_months: number;
   start_month: string;
@@ -64,6 +66,7 @@ export type CreditCreate = {
 };
 
 export type CreditUpdate = {
+  employee_id?: number;
   credit_amount?: number | string;
   nr_months?: number;
   start_month?: string;

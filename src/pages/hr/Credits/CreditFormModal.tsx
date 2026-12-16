@@ -1,24 +1,30 @@
 import dayjs from "dayjs";
 import { message } from "antd";
+import type { LabeledValue } from "antd/es/select";
 import {
   ModalForm,
   ProFormDatePicker,
   ProFormDigit,
+  ProFormItem,
   ProFormTextArea,
 } from "@ant-design/pro-components";
 
+import { DebounceSelect } from "@/components/DebounceSelect";
+import { getEmployeeLookup, createCredit, getCredit, updateCredit } from "@/services/hr";
+import type { LookupOption } from "@/types/common";
 import type { CreditCreate, CreditUpdate } from "@/types/hr";
-import { createCredit, getCredit, updateCredit } from "@/services/hr";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  credit_id?: number; // undefined => create mode
-  employee_id: number;
+  creditId?: number;
+  employeeId?: number;
+  employeeName?: string;
   onSuccess?: () => void;
 };
 
 type FormValues = {
+  employee: LabeledValue;
   credit_amount: number;
   nr_months: number;
   start_month: dayjs.Dayjs;
@@ -28,64 +34,94 @@ type FormValues = {
 export default function CreditFormModal({
   open,
   onOpenChange,
-  credit_id,
-  employee_id,
+  creditId,
+  employeeId,
+  employeeName,
   onSuccess,
 }: Props) {
-  const isEdit = credit_id !== undefined;
+  const isEdit = creditId !== undefined;
 
   return (
     <ModalForm<FormValues>
       title={isEdit ? "Edit Credit" : "Create Credit"}
       open={open}
       onOpenChange={onOpenChange}
-      width={380}
+      width={420}
       layout="vertical"
-      modalProps={{ destroyOnClose: true, maskClosable: false }}
-      // re-run `request` if the edited credit changes
-      params={{ credit_id }}
+      modalProps={{ destroyOnHidden: true, maskClosable: false }}
+      params={{ creditId }}
+      initialValues={
+        isEdit && employeeId
+          ? {
+              employee: { value: employeeId, label: employeeName ?? "Employee" },
+            }
+          : undefined
+      }
       request={
-        isEdit
+        isEdit && creditId
           ? async () => {
-              const credit = await getCredit(employee_id, credit_id);
-              // map the API model to the form shape (only the form fields)
+              const credit = await getCredit(creditId);
               return {
-                credit_amount: Number(credit.credit_amount), // API sends a string
+                employee: {
+                  value: credit.employee_id,
+                  label: credit.employee.name,
+                },
+                credit_amount: Number(credit.credit_amount),
                 nr_months: credit.nr_months,
-                start_month: dayjs(credit.start_month), // picker needs dayjs
+                start_month: dayjs(credit.start_month),
                 comments: credit.comments ?? undefined,
               };
             }
           : undefined
       }
       onFinish={async (values) => {
+        const selectedEmployeeId = Number(values.employee.value);
+
+        if (!selectedEmployeeId) {
+          message.error("Select an employee");
+          return false;
+        }
+
         const payload = {
-          ...values,
-          // the API uses a string for the amount
+          employee_id: selectedEmployeeId,
           credit_amount: String(values.credit_amount),
-          // ProForm may already have turned the date into a string (dateFormatter),
-          // so normalize with dayjs() instead of assuming a dayjs object
+          nr_months: values.nr_months,
           start_month: dayjs(values.start_month)
             .startOf("month")
             .format("YYYY-MM-DD"),
+          comments: values.comments,
         };
 
         try {
           if (isEdit) {
-            await updateCredit(employee_id, credit_id, payload as CreditUpdate);
+            await updateCredit(
+              creditId,
+              payload as CreditUpdate,
+            );
           } else {
-            await createCredit(employee_id, payload as CreditCreate);
+            await createCredit(payload as CreditCreate);
           }
         } catch {
           message.error("Could not save the credit");
-          return false; // keep the modal open on failure
+          return false;
         }
 
         message.success(isEdit ? "Credit updated" : "Credit created");
         onSuccess?.();
-        return true; // closes the modal
+        return true;
       }}
     >
+      <ProFormItem
+        name="employee"
+        label="Employee"
+        rules={[{ required: true, message: "Select an employee" }]}
+      >
+        <DebounceSelect<LookupOption>
+          placeholder="Search for an employee"
+          fetchOptions={async (search) => getEmployeeLookup(search)}
+        />
+      </ProFormItem>
+
       <ProFormDigit
         name="credit_amount"
         label="Credit Amount"
@@ -109,9 +145,6 @@ export default function CreditFormModal({
         width="md"
         initialValue={dayjs().startOf("month")}
         fieldProps={{ picker: "month", format: "MMM YYYY" }}
-        transform={(value: dayjs.ConfigType) => ({
-          start_month: dayjs(value).startOf("month").format("YYYY-MM-DD"),
-        })}
         rules={[{ required: true, message: "Start month is required" }]}
       />
 
