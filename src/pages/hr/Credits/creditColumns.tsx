@@ -7,9 +7,16 @@ import {
   EditOutlined,
   StopOutlined,
 } from "@ant-design/icons";
+
 import type { Credit } from "@/types/hr";
-import { CreditActionType } from "../../ActionModals";
-import { formatDate } from "@/utils/formatDate";
+import { getEmployeeLookup } from "@/services/hr";
+import { lookupSelectColumn } from "@/components/columns";
+import type { CreditActionType } from "./ActionModals";
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
 const statusColorMap: Record<Credit["status"], string> = {
   active: "blue",
@@ -19,11 +26,19 @@ const statusColorMap: Record<Credit["status"], string> = {
 };
 
 type Options = {
+  canEdit: boolean;
+  canPayOff: boolean;
+  canCancel: boolean;
+  canDelete: boolean;
   onEdit: (credit: Credit) => void;
   onAction: (type: CreditActionType, credit: Credit) => void;
 };
 
 export const getCreditColumns = ({
+  canEdit,
+  canPayOff,
+  canCancel,
+  canDelete,
   onEdit,
   onAction,
 }: Options): ProColumns<Credit>[] => [
@@ -32,10 +47,28 @@ export const getCreditColumns = ({
     dataIndex: "id",
     search: false,
   },
+  lookupSelectColumn<Credit>({
+    title: "Employee",
+    dataIndex: "employee_id",
+    lookup: getEmployeeLookup,
+    placeholder: "Filter by employee",
+    multiple: false,
+  }),
+
+  {
+    title: "Employee",
+    dataIndex: "employee",
+    sorter: true,
+    width: 220,
+    render: (_, credit) => credit.employee.name,
+  },
+
   {
     title: "Credit",
     dataIndex: "credit_amount",
     search: false,
+    align: "right",
+    render: (_, record) => usd.format(Number(record.credit_amount)),
   },
   {
     title: "Months",
@@ -48,14 +81,14 @@ export const getCreditColumns = ({
     dataIndex: "start_month",
     search: false,
     sorter: true,
-    renderText: (_, row) => dayjs(row.start_month).format("MMM YYYY"),
+    render: (_, credit) => dayjs(credit.start_month).format("MMM YYYY"),
   },
   {
     title: "Paid Off",
     dataIndex: "paid_off_on",
     search: false,
-    renderText: (_, row) =>
-      row.paid_off_on ? dayjs(row.paid_off_on).format("MMM YYYY") : "",
+    render: (_, credit) =>
+      credit.paid_off_on ? dayjs(credit.paid_off_on).format("MMM YYYY") : "",
   },
   {
     title: "Comments",
@@ -66,10 +99,12 @@ export const getCreditColumns = ({
   {
     title: "Status",
     dataIndex: "status",
+    search: true,
     valueType: "select",
     initialValue: "active",
     fieldProps: {
-      allowClear: false,
+      allowClear: true,
+      placeholder: "Filter by status",
     },
     valueEnum: {
       active: { text: "active" },
@@ -77,20 +112,21 @@ export const getCreditColumns = ({
       paid_off: { text: "paid_off" },
       cancelled: { text: "cancelled" },
     },
-    render: (_, record) => (
-      <Tag color={statusColorMap[record.status]}>{record.status}</Tag>
+    render: (_, credit) => (
+      <Tag color={statusColorMap[credit.status]}>{credit.status}</Tag>
     ),
   },
   {
     title: "Actions",
     valueType: "option",
     width: 150,
+    search: false,
     render: (_, credit) => {
       const isActive = credit.status === "active";
 
       return (
         <Space size="small">
-          {isActive && (
+          {isActive && canEdit && (
             <Button
               type="text"
               size="small"
@@ -99,7 +135,7 @@ export const getCreditColumns = ({
               title="Edit"
             />
           )}
-          {isActive && (
+          {isActive && canPayOff && (
             <Button
               type="text"
               size="small"
@@ -108,7 +144,7 @@ export const getCreditColumns = ({
               title="Pay Off"
             />
           )}
-          {isActive && (
+          {isActive && canCancel && (
             <Button
               type="text"
               size="small"
@@ -117,14 +153,16 @@ export const getCreditColumns = ({
               title="Cancel"
             />
           )}
-          <Button
-            type="text"
-            size="small"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() => onAction("delete", credit)}
-            title="Delete"
-          />
+          {canDelete && (
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => onAction("delete", credit)}
+              title="Delete"
+            />
+          )}
         </Space>
       );
     },

@@ -1,7 +1,12 @@
 export type ChangeType = "added" | "changed" | "fixed" | "removed";
 
 type ModuleType =
-  "App" | "Finance" | "Administration" | "Deployment" | "Authentication";
+  | "App"
+  | "Finance"
+  | "Administration"
+  | "Deployment"
+  | "Authentication"
+  | "HR";
 
 export type ChangelogEntry = {
   type: ChangeType;
@@ -17,6 +22,49 @@ export type ChangelogRelease = {
 };
 
 export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.0.7",
+    date: "2026-12-16",
+    title: "Employee Credits",
+    changes: [
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added a separate Credits page for managing employee credits.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Moved credit creation and editing out of the employee details page.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added employee lookup and status filters to the Credits table.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated credit create and edit forms to include the selected employee.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated credit API operations to use the global /api/v1/hr/credits routes.",
+      },
+      {
+        type: "fixed",
+        module: "HR",
+        description:
+          "Fixed employee_id handling in credit employee-filter requests.",
+      },
+    ],
+  },
   {
     version: "1.0.6",
     date: "2026-11-13",

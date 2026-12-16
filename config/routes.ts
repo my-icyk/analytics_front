@@ -159,6 +159,12 @@ export default [
         component: "./hr/Employees/Detail",
         access: PERMISSIONS.HR.EMPLOYEES.READ,
       },
+      {
+        path: "credits",
+        name: "Credits",
+        component: "./hr/Credits",
+        access: PERMISSIONS.HR.CREDITS.READ,
+      },
     ],
   },
   // {

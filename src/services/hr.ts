@@ -10,8 +10,10 @@ import type {
   EmployeeFilters,
 } from "@/types/hr";
 import type { PageQuery, PageResult } from "@/types/api";
+import { LookupOption } from "@/types/common";
 
 const BASE = "/api/v1/hr/employees";
+const CREDIT_BASE = "/api/v1/hr/credits";
 
 export function getEmployees(params: PageQuery & EmployeeFilters) {
   return request<PageResult<Employee>>(`${BASE}`, {
@@ -23,22 +25,25 @@ export function getEmployee(employee_id: string) {
   return request<Employee>(`${BASE}/${employee_id}`);
 }
 
-export async function getCredits(
-  employee_id: number,
-  params: PageQuery & CreditFilters,
-) {
-  return request<PageResult<Credit>>(`${BASE}/${employee_id}/credits`, {
+export function getEmployeeLookup(search?: string) {
+  return request<LookupOption[]>(`${BASE}/lookup`, {
+    params: { search },
+  });
+}
+
+export async function getCredits(params: PageQuery & CreditFilters) {
+  return request<PageResult<Credit>>(CREDIT_BASE, {
     params,
   });
 }
 
-export function getCredit(employee_id: number, credit_id: number) {
-  return request<Credit>(`${BASE}/${employee_id}/credits/${credit_id}`);
+export function getCredit(credit_id: number) {
+  return request<Credit>(`${CREDIT_BASE}/${credit_id}`);
 }
 
 /** Create a new credit */
-export function createCredit(employee_id: number, payload: CreditCreate) {
-  return request<Credit>(`${BASE}/${employee_id}/credits`, {
+export function createCredit(payload: CreditCreate) {
+  return request<Credit>(CREDIT_BASE, {
     method: "POST",
     data: payload,
   });
@@ -46,31 +51,29 @@ export function createCredit(employee_id: number, payload: CreditCreate) {
 
 /** Update a credit */
 export function updateCredit(
-  employee_id: number,
   credit_id: number,
   payload: CreditUpdate,
 ) {
-  return request<Credit>(`${BASE}/${employee_id}/credits/${credit_id}`, {
+  return request<Credit>(`${CREDIT_BASE}/${credit_id}`, {
     method: "PUT",
     data: payload,
   });
 }
 
 /** Delete a credit */
-export function deleteCredit(employee_id: number, credit_id: number) {
-  return request(`${BASE}/${employee_id}/credits/${credit_id}`, {
+export function deleteCredit(credit_id: number) {
+  return request(`${CREDIT_BASE}/${credit_id}`, {
     method: "DELETE",
   });
 }
 
 /** Pay off a credit */
 export function payOffCredit(
-  employee_id: number,
   credit_id: number,
   payload?: CreditPayOff,
 ) {
   return request<Credit>(
-    `${BASE}/${employee_id}/credits/${credit_id}/pay-off`,
+    `${CREDIT_BASE}/${credit_id}/pay-off`,
     {
       method: "POST",
       data: payload || {},
@@ -80,11 +83,10 @@ export function payOffCredit(
 
 /** Cancel a credit */
 export function cancelCredit(
-  employee_id: number,
   credit_id: number,
   payload?: CreditCancel,
 ) {
-  return request<Credit>(`${BASE}/${employee_id}/credits/${credit_id}/cancel`, {
+  return request<Credit>(`${CREDIT_BASE}/${credit_id}/cancel`, {
     method: "POST",
     data: payload || {},
   });
