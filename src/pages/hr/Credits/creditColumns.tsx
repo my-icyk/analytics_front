@@ -59,6 +59,7 @@ export const getCreditColumns = ({
     title: "Employee",
     dataIndex: "employee",
     sorter: true,
+    search: false,
     width: 220,
     render: (_, credit) => credit.employee.name,
   },
