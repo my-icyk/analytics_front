@@ -41,28 +41,25 @@ export default function CreditsPage() {
 
   const reload = () => actionRef.current?.reload();
 
-  const fetcher = useCallback(
-    (params: PageQuery & CreditFilters) => {
-      const employeeId =
-        typeof params.employee_id === "number"
-          ? params.employee_id
-          : params.employee_id == null
-            ? undefined
-            : Number(params.employee_id);
+  const fetcher = useCallback((params: PageQuery & CreditFilters) => {
+    const employeeId =
+      typeof params.employee_id === "number"
+        ? params.employee_id
+        : params.employee_id == null
+          ? undefined
+          : Number(params.employee_id);
 
-      return getCredits({
-        ...params,
-        employee_id:
-          Number.isFinite(employeeId) ? employeeId : undefined,
-      });
-    },
-    [],
-  );
+    return getCredits({
+      ...params,
+      employee_id: Number.isFinite(employeeId) ? employeeId : undefined,
+    });
+  }, []);
 
+  // TODO: de revizuit daca este nevoie can(PERMISSIONS.HR.CREDITS.UPDATE) pentru canPayOff si canCancel
   const columns = getCreditColumns({
     canEdit: can(PERMISSIONS.HR.CREDITS.UPDATE),
-    canPayOff: can(PERMISSIONS.HR.CREDITS.PAY_OFF),
-    canCancel: can(PERMISSIONS.HR.CREDITS.CANCEL),
+    canPayOff: can(PERMISSIONS.HR.CREDITS.UPDATE),
+    canCancel: can(PERMISSIONS.HR.CREDITS.UPDATE),
     canDelete: can(PERMISSIONS.HR.CREDITS.DELETE),
     onEdit: openEdit,
     onAction: openAction,
