@@ -23,6 +23,31 @@ export type ChangelogRelease = {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: "1.0.9",
+    date: "2026-12-17",
+    title: "Employee Detail Enhancements",
+    changes: [
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Redesigned the employee detail page with a profile header, Overview tab, and Credits tab.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated the Employee Overview to display information in a one-column layout with labels fixed to 20% width.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added permission-controlled purchase-limit editing for employees with USD formatting and positive whole-number validation.",
+      },
+    ],
+  },
+  {
     version: "1.0.8",
     date: "2026-12-17",
     title: "Server Tables and Request Cleanup",
