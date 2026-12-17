@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { message } from "antd";
-import { useRequest } from "ahooks";
 import {
   lockSnapshot,
   unlockSnapshot,
@@ -51,21 +50,21 @@ export function useSnapshotAction(onDone: () => void) {
     key: SnapshotActionKey;
     snapshot: Snapshot;
   }>();
+  const [saving, setSaving] = useState(false);
 
-  const { runAsync, loading } = useRequest(
-    (note: string) => {
-      const { key, snapshot } = target!;
-      return SNAPSHOT_ACTIONS[key].run(snapshot.id, { note });
-    },
-    {
-      manual: true,
-      onSuccess: () => {
-        message.success(SNAPSHOT_ACTIONS[target!.key].success);
-        setTarget(undefined);
-        onDone();
-      },
-    },
-  );
+  const submit = async (note: string) => {
+    if (!target) return;
+
+    setSaving(true);
+    try {
+      await SNAPSHOT_ACTIONS[target.key].run(target.snapshot.id, { note });
+      message.success(SNAPSHOT_ACTIONS[target.key].success);
+      setTarget(undefined);
+      await onDone();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return {
     target,
@@ -73,7 +72,7 @@ export function useSnapshotAction(onDone: () => void) {
     open: (key: SnapshotActionKey, snapshot: Snapshot) =>
       setTarget({ key, snapshot }),
     close: () => setTarget(undefined),
-    submit: runAsync,
-    saving: loading,
+    submit,
+    saving,
   };
 }
