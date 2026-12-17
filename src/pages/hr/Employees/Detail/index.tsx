@@ -2,7 +2,6 @@ import { getEmployee, updatePurchaseLimit } from "@/services/hr";
 import { PageContainer } from "@ant-design/pro-components";
 import { useAccess, useParams, useRequest } from "@umijs/max";
 import {
-  Avatar,
   Button,
   Card,
   Descriptions,
@@ -15,70 +14,12 @@ import {
   Typography,
   message,
 } from "antd";
-import {
-  EditOutlined,
-  IdcardOutlined,
-  MailOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, IdcardOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 
 import type { Employee } from "@/types/hr";
 import { PERMISSIONS } from "../../../../../config/permissions";
-
-function EmployeeInfoCard({
-  employee,
-  loading,
-}: {
-  employee?: Employee;
-  loading: boolean;
-}) {
-  if (loading) {
-    return (
-      <Card>
-        <Skeleton avatar active paragraph={{ rows: 2 }} />
-      </Card>
-    );
-  }
-
-  if (!employee) {
-    return null;
-  }
-
-  return (
-    <Card
-      style={{
-        background: "linear-gradient(120deg, #f8faff 0%, #eaf1ff 100%)",
-        borderColor: "#e6edff",
-      }}
-    >
-      <Flex gap={20} align="center" wrap>
-        <Avatar
-          size={88}
-          src={`https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(employee.name)}`}
-          icon={<UserOutlined />}
-        />
-        <div>
-          <Typography.Title level={3} style={{ margin: "0 0 8px" }}>
-            {employee.name}
-          </Typography.Title>
-          <Space size={16} wrap>
-            <Typography.Text type="secondary">
-              <IdcardOutlined style={{ marginRight: 8 }} />
-              Employee ID: {employee.id}
-            </Typography.Text>
-            {employee.user_principal_name && (
-              <Typography.Text type="secondary">
-                <MailOutlined style={{ marginRight: 8 }} />
-                {employee.user_principal_name}
-              </Typography.Text>
-            )}
-          </Space>
-        </div>
-      </Flex>
-    </Card>
-  );
-}
+import { EntityHeaderCard } from "@/components/EtitityHeaderCard";
 
 function EmployeeOverview({
   employee,
@@ -109,7 +50,11 @@ function EmployeeOverview({
     : "-";
 
   const handleSave = async () => {
-    if (purchaseLimit === null || !Number.isInteger(purchaseLimit) || purchaseLimit <= 0) {
+    if (
+      purchaseLimit === null ||
+      !Number.isInteger(purchaseLimit) ||
+      purchaseLimit <= 0
+    ) {
       message.error("Purchase limit must be a positive whole number");
       return;
     }
@@ -180,50 +125,55 @@ function EmployeeOverview({
         {
           key: "purchase-limit",
           label: "Purchase limit",
-          children: (
-            editing ? (
-              <Space>
-                <InputNumber
-                  value={purchaseLimit}
-                  min={1}
-                  precision={0}
-                  controls={false}
-                  prefix="$"
-                  onChange={setPurchaseLimit}
-                  parser={(value) =>
-                    value?.replace(/[^0-9]/g, "") as unknown as number
-                  }
-                  style={{ width: 180 }}
-                  aria-label="Purchase limit"
-                />
-                <Button type="primary" size="small" loading={saving} onClick={handleSave}>
-                  Save
-                </Button>
+          children: editing ? (
+            <Space>
+              <InputNumber
+                value={purchaseLimit}
+                min={1}
+                precision={0}
+                controls={false}
+                prefix="$"
+                onChange={setPurchaseLimit}
+                parser={(value) =>
+                  value?.replace(/[^0-9]/g, "") as unknown as number
+                }
+                style={{ width: 180 }}
+                aria-label="Purchase limit"
+              />
+              <Button
+                type="primary"
+                size="small"
+                loading={saving}
+                onClick={handleSave}
+              >
+                Save
+              </Button>
+              <Button
+                size="small"
+                disabled={saving}
+                onClick={() => {
+                  setPurchaseLimit(Number(employee.purchase_limit) || 0);
+                  setEditing(false);
+                }}
+              >
+                Cancel
+              </Button>
+            </Space>
+          ) : (
+            <Flex justify="space-between" align="center" gap={16}>
+              <Typography.Text copyable>
+                {formattedPurchaseLimit}
+              </Typography.Text>
+              {canUpdate && (
                 <Button
                   size="small"
-                  disabled={saving}
-                  onClick={() => {
-                    setPurchaseLimit(Number(employee.purchase_limit) || 0);
-                    setEditing(false);
-                  }}
+                  icon={<EditOutlined />}
+                  onClick={() => setEditing(true)}
                 >
-                  Cancel
+                  Edit
                 </Button>
-              </Space>
-            ) : (
-              <Flex justify="space-between" align="center" gap={16}>
-                <Typography.Text copyable>{formattedPurchaseLimit}</Typography.Text>
-                {canUpdate && (
-                  <Button
-                    size="small"
-                    icon={<EditOutlined />}
-                    onClick={() => setEditing(true)}
-                  >
-                    Edit
-                  </Button>
-                )}
-              </Flex>
-            )
+              )}
+            </Flex>
           ),
         },
       ]}
@@ -236,15 +186,23 @@ export default function EmployeeDetailPage() {
   const { can } = useAccess();
   const canUpdate = can(PERMISSIONS.HR.EMPLOYEES.UPDATE);
 
-  const { data: employee, loading, refresh } = useRequest(() => getEmployee(id!), {
+  const {
+    data: employee,
+    loading,
+    refresh,
+  } = useRequest(() => getEmployee(id!), {
     ready: !!id,
     refreshDeps: [id],
   });
 
   return (
-    <PageContainer title={employee?.name ?? "Employee"} loading={loading}>
+    <PageContainer title={false} loading={loading}>
       <Space direction="vertical" size={16} style={{ width: "100%" }}>
-        <EmployeeInfoCard employee={employee} loading={loading} />
+        <EntityHeaderCard
+          name={employee?.name}
+          id={employee?.id}
+          loading={loading}
+        />
 
         <Card>
           {employee ? (
