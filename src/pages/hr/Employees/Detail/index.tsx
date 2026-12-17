@@ -132,6 +132,7 @@ function EmployeeOverview({
       bordered
       column={1}
       size="middle"
+      labelStyle={{ width: "20%", minWidth: 160 }}
       items={[
         {
           key: "employee-ref",
