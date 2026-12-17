@@ -1,5 +1,4 @@
-import type { Division } from "@/types/divisions";
-import { TablePagination } from "./api";
+import type { PageQuery } from "./api";
 
 export type GroupType = {
   id: number;
@@ -53,8 +52,10 @@ export type GroupFilterParams = {
   offset?: number;
 };
 
-export type getGroupsParams = TablePagination & {
+export type GroupFilters = {
   search?: string;
   group_type_ids?: number[];
   division_ids?: number[];
 };
+
+export type GetGroupsParams = PageQuery & GroupFilters;

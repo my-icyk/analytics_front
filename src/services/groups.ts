@@ -1,5 +1,4 @@
 import { request } from "@umijs/max";
-import { getPage } from "@/utils/api";
 import type { PageResult } from "@/types/api";
 import type {
   Rule,
@@ -12,19 +11,21 @@ import type {
 import type { GroupFolder } from "@/types/groups";
 
 import {
-  getGroupsParams,
   Group,
   GroupCreate,
   GroupType,
   GroupUpdate,
+  GetGroupsParams,
 } from "@/types/groups";
 import type { Department, Repartition } from "@/types/departments";
 import { LookupOption } from "@/types/common";
 
 const BASE = "/api/v1/finance/groups";
 
-export function getGroups(params: getGroupsParams) {
-  return getPage<Group, getGroupsParams>(BASE, params);
+export function getGroups(params: GetGroupsParams) {
+  return request<PageResult<Group>>(BASE, {
+    params,
+  });
 }
 
 export function getGroup(id: number) {

@@ -1,10 +1,11 @@
-import { PageContainer, ProTable } from "@ant-design/pro-components";
+import { PageContainer } from "@ant-design/pro-components";
 import { useMemo, useRef, useState } from "react";
 import type { ActionType } from "@ant-design/pro-components";
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/constants/app";
+import { PAGE_SIZE_OPTIONS } from "@/constants/app";
 import { getGroups, deleteGroup } from "@/services/groups";
-import type { Group } from "@/types/groups";
+import type { Group, GroupFilters } from "@/types/groups";
 import { getColumns } from "./columns";
+import { ServerTable } from "@/components/tables/ServerTable";
 
 import { useAccess } from "@umijs/max";
 import { Button, message } from "antd";
@@ -49,24 +50,14 @@ export default function GroupsPage() {
   );
   return (
     <PageContainer>
-      <ProTable<Group>
+      <ServerTable<Group, GroupFilters>
         actionRef={actionRef}
-        rowKey="id"
         columns={columns}
-        form={{ syncToUrl: true }}
-
-        search={{
-          labelWidth: "auto",
-          searchText: "Filter",
-          resetText: "Reset",
-        }}
+        fetcher={getGroups}
         pagination={{
           pageSizeOptions: PAGE_SIZE_OPTIONS,
-          defaultPageSize: DEFAULT_PAGE_SIZE,
           showTotal: (total) => `Total ${total} items`,
-          showSizeChanger: true,
         }}
-        request={getGroups}
         toolBarRender={() => [
           canCreate && (
             <Button
