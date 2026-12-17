@@ -1,6 +1,5 @@
 // src/components/columns/lookup.tsx
 import type { ProColumns } from "@ant-design/pro-components";
-import { Tooltip } from "antd";
 
 type LookupOption = {
   label: string;
@@ -8,7 +7,7 @@ type LookupOption = {
   description?: string; // e.g. "#12"
 };
 
-type LookupOptions = {
+type LookupColumnOptions = {
   title: string;
   dataIndex: string;
   lookup: (keyWords: string) => Promise<LookupOption[]>;
@@ -23,9 +22,11 @@ export function lookupSelectColumn<T>(
     lookup,
     placeholder = `Select ${title.toLowerCase()}`,
     multiple = true,
-  }: LookupOptions,
-  extra?: Partial<ProColumns<T>>,
+  }: LookupColumnOptions,
+  extra: Partial<ProColumns<T>> = {},
 ): ProColumns<T> {
+  const { fieldProps: extraFieldProps, ...columnProps } = extra;
+
   return {
     title,
     dataIndex,
@@ -35,11 +36,13 @@ export function lookupSelectColumn<T>(
     fieldProps: {
       mode: multiple ? "multiple" : undefined,
       showSearch: true,
+      filterOption: false, // the backend already filters
       allowClear: true,
       placeholder,
       optionLabelProp: "label",
+      ...(extraFieldProps as object | undefined),
     },
-    request: async ({ keyWords }) => lookup(keyWords ?? ""),
-    ...extra,
+    request: ({ keyWords }) => lookup(keyWords?.trim() ?? ""),
+    ...columnProps,
   };
 }
