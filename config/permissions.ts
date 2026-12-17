@@ -91,6 +91,7 @@ export const PERMISSIONS = {
   HR: {
     EMPLOYEES: {
       READ: "hr:employee:read",
+      UPDATE: "hr:employee:update",
     },
     CREDITS: {
       READ: "hr:employee_credit:read",
