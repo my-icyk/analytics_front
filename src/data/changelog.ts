@@ -76,6 +76,18 @@ export const changelog: ChangelogRelease[] = [
         description:
           "Fixed Snapshot modals so save, lock, unlock, and update actions await the real API request.",
       },
+      {
+        type: "changed",
+        module: "Finance",
+        description:
+          "Updated the Group Details page to use the shared entity header and tabs layout.",
+      },
+      {
+        type: "changed",
+        module: "Finance",
+        description:
+          "Updated the Group Overview information to match the one-column description style used by Employee Details.",
+      },
     ],
   },
   {
