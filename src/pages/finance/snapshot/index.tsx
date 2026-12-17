@@ -15,12 +15,12 @@ import SaveSnapshotModal from "./SaveSnapshotModal";
 import SnapshotActionModal from "./SnapshotActionModal";
 
 export default function SnapshotsPage() {
-  const access = useAccess();
+  const { can } = useAccess();
   // Adjust to your real permission names.
-  const canSave = access[PERMISSIONS.FINANCE.SNAPSHOT.SAVE];
-  const canLock = access[PERMISSIONS.FINANCE.SNAPSHOT.LOCK];
-  const canUnlock = access[PERMISSIONS.FINANCE.SNAPSHOT.UNLOCK];
-  const canUpdate = access[PERMISSIONS.FINANCE.SNAPSHOT.UPDATE];
+  const canSave = can(PERMISSIONS.FINANCE.SNAPSHOT.SAVE);
+  const canLock = can(PERMISSIONS.FINANCE.SNAPSHOT.LOCK);
+  const canUnlock = can(PERMISSIONS.FINANCE.SNAPSHOT.UNLOCK);
+  const canUpdate = can(PERMISSIONS.FINANCE.SNAPSHOT.UPDATE);
 
   const { data: snapshots = [], loading, refresh } = useRequest(getSnapshots);
 

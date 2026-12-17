@@ -23,10 +23,11 @@ export default function SnapshotDetailsPage() {
     SnapshotTabKey.Results,
   );
 
-  const access = useAccess();
-  const canLock = access[PERMISSIONS.FINANCE.SNAPSHOT.LOCK];
-  const canUnlock = access[PERMISSIONS.FINANCE.SNAPSHOT.UNLOCK];
-  const canUpdate = access[PERMISSIONS.FINANCE.SNAPSHOT.UPDATE];
+  const { can } = useAccess();
+
+  const canLock = can(PERMISSIONS.FINANCE.SNAPSHOT.LOCK);
+  const canUnlock = can(PERMISSIONS.FINANCE.SNAPSHOT.UNLOCK);
+  const canUpdate = can(PERMISSIONS.FINANCE.SNAPSHOT.UPDATE);
 
   const {
     data: snapshot,

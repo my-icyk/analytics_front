@@ -29,7 +29,9 @@ import PermissionsTable from "./components/PermissionsTable";
 export default function RoleDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const roleId = Number(id);
-  const access = useAccess();
+  const { can } = useAccess();
+  const canEdit = can(PERMISSIONS.AUTH.ROLES.UPDATE);
+  const canDelete = can(PERMISSIONS.AUTH.ROLES.DELETE);
   const [modalOpen, setModalOpen] = useState(false);
 
   const {
@@ -51,7 +53,7 @@ export default function RoleDetailsPage() {
     <PageContainer
       loading={loading}
       extra={[
-        access[PERMISSIONS.AUTH.ROLES.UPDATE] && (
+        canEdit && (
           <Button
             key="edit"
             icon={<EditOutlined />}
@@ -60,7 +62,7 @@ export default function RoleDetailsPage() {
             Edit
           </Button>
         ),
-        access[PERMISSIONS.AUTH.ROLES.DELETE] && (
+        canDelete && (
           <Popconfirm
             key="delete"
             title="Delete this role?"

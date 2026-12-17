@@ -15,9 +15,10 @@ export const getColumns = (
   onEdit: (user: User) => void,
   onDelete: (user: User) => void,
 ): ProColumns<User>[] => {
-  const canOpen = access[PERMISSIONS.AUTH.USERS.READ];
-  const canEdit = access[PERMISSIONS.AUTH.USERS.UPDATE];
-  const canDelete = access[PERMISSIONS.AUTH.USERS.DELETE];
+  const { can } = access;
+  const canOpen = can(PERMISSIONS.AUTH.USERS.READ);
+  const canEdit = can(PERMISSIONS.AUTH.USERS.UPDATE);
+  const canDelete = can(PERMISSIONS.AUTH.USERS.DELETE);
   return [
     {
       title: "ID",
