@@ -1,20 +1,30 @@
-import { getEmployee } from "@/services/hr";
+import { getEmployee, updatePurchaseLimit } from "@/services/hr";
 import { PageContainer } from "@ant-design/pro-components";
-import { useParams, useRequest } from "@umijs/max";
+import { useAccess, useParams, useRequest } from "@umijs/max";
 import {
   Avatar,
+  Button,
   Card,
   Descriptions,
   Empty,
   Flex,
+  InputNumber,
   Skeleton,
   Space,
   Tabs,
   Typography,
+  message,
 } from "antd";
-import { IdcardOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  IdcardOutlined,
+  MailOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { useEffect, useState } from "react";
 
 import type { Employee } from "@/types/hr";
+import { PERMISSIONS } from "../../../../../config/permissions";
 
 function EmployeeInfoCard({
   employee,
@@ -70,7 +80,53 @@ function EmployeeInfoCard({
   );
 }
 
-function EmployeeOverview({ employee }: { employee: Employee }) {
+function EmployeeOverview({
+  employee,
+  canUpdate,
+  onUpdated,
+}: {
+  employee: Employee;
+  canUpdate: boolean;
+  onUpdated: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [purchaseLimit, setPurchaseLimit] = useState<number | null>(
+    Number(employee.purchase_limit) || 0,
+  );
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setPurchaseLimit(Number(employee.purchase_limit) || 0);
+  }, [employee.purchase_limit]);
+
+  const purchaseLimitValue = Number(employee.purchase_limit);
+  const formattedPurchaseLimit = Number.isFinite(purchaseLimitValue)
+    ? new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(purchaseLimitValue)
+    : "-";
+
+  const handleSave = async () => {
+    if (purchaseLimit === null || !Number.isInteger(purchaseLimit) || purchaseLimit <= 0) {
+      message.error("Purchase limit must be a positive whole number");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await updatePurchaseLimit(employee.id, {
+        purchase_limit: purchaseLimit,
+      });
+      message.success("Purchase limit updated");
+      setEditing(false);
+      onUpdated();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <Descriptions
       bordered
@@ -124,9 +180,49 @@ function EmployeeOverview({ employee }: { employee: Employee }) {
           key: "purchase-limit",
           label: "Purchase limit",
           children: (
-            <Typography.Text copyable>
-              {employee.purchase_limit || "-"}
-            </Typography.Text>
+            editing ? (
+              <Space>
+                <InputNumber
+                  value={purchaseLimit}
+                  min={1}
+                  precision={0}
+                  controls={false}
+                  prefix="$"
+                  onChange={setPurchaseLimit}
+                  parser={(value) =>
+                    value?.replace(/[^0-9]/g, "") as unknown as number
+                  }
+                  style={{ width: 180 }}
+                  aria-label="Purchase limit"
+                />
+                <Button type="primary" size="small" loading={saving} onClick={handleSave}>
+                  Save
+                </Button>
+                <Button
+                  size="small"
+                  disabled={saving}
+                  onClick={() => {
+                    setPurchaseLimit(Number(employee.purchase_limit) || 0);
+                    setEditing(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </Space>
+            ) : (
+              <Flex justify="space-between" align="center" gap={16}>
+                <Typography.Text copyable>{formattedPurchaseLimit}</Typography.Text>
+                {canUpdate && (
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    onClick={() => setEditing(true)}
+                  >
+                    Edit
+                  </Button>
+                )}
+              </Flex>
+            )
           ),
         },
       ]}
@@ -136,8 +232,10 @@ function EmployeeOverview({ employee }: { employee: Employee }) {
 
 export default function EmployeeDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { can } = useAccess();
+  const canUpdate = can(PERMISSIONS.HR.EMPLOYEES.UPDATE);
 
-  const { data: employee, loading } = useRequest(() => getEmployee(id!), {
+  const { data: employee, loading, refresh } = useRequest(() => getEmployee(id!), {
     ready: !!id,
     refreshDeps: [id],
   });
@@ -154,7 +252,13 @@ export default function EmployeeDetailPage() {
                 {
                   key: "overview",
                   label: "Overview",
-                  children: <EmployeeOverview employee={employee} />,
+                  children: (
+                    <EmployeeOverview
+                      employee={employee}
+                      canUpdate={canUpdate}
+                      onUpdated={refresh}
+                    />
+                  ),
                 },
                 {
                   key: "credits",
