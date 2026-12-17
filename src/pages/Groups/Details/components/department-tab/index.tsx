@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { message } from "antd";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import { getRepartitions } from "@/services/groups";
 import {
@@ -31,22 +31,24 @@ export default function DepartmentTab({ groupId }: { groupId: number }) {
 
   const modal = useEditModal<Repartition>();
 
-  const { runAsync: saveRepartition, loading: saving } = useRequest(
-    (payload: RepartitionCreate) =>
-      modal.record
-        ? // URL targets the group the record currently belongs to (this tab's
-          // group); the body carries the possibly changed group_id.
-          updateRepartition(groupId, modal.record.id, payload)
-        : createRepartition(groupId, payload),
-    {
-      manual: true,
-      onSuccess: () => {
-        message.success("Saved");
-        modal.close();
-        refresh();
-      },
-    },
-  );
+  const [saving, setSaving] = useState(false);
+  const saveRepartition = async (payload: RepartitionCreate) => {
+    setSaving(true);
+    try {
+      if (modal.record) {
+        await updateRepartition(groupId, modal.record.id, payload);
+      } else {
+        await createRepartition(groupId, payload);
+      }
+      message.success("Saved");
+      modal.close();
+      await refresh();
+    } catch {
+      throw new Error("Could not save the repartition");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const { run: removeRepartition } = useRequest(
     (id: number) => deleteRepartition(groupId, id),

@@ -1,4 +1,4 @@
-import { TablePagination } from "../api";
+import type { PageQuery } from "../api";
 
 export type DepartmentRepartitionDetails = {
   id: number;
@@ -13,7 +13,10 @@ export type DepartmentRepartitionDetails = {
   brand_name: string;
 };
 
-export type GetDepartmentRepartitionsParams = TablePagination & {
+export type DepartmentRepartitionFilters = {
   department_ids?: number[];
   group_ids?: number[];
 };
+
+export type GetDepartmentRepartitionsParams =
+  PageQuery & DepartmentRepartitionFilters;

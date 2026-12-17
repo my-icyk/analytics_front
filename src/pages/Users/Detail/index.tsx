@@ -3,7 +3,7 @@ import { useState } from "react";
 import { history, useAccess, useParams } from "@umijs/max";
 import { Button, Card, Popconfirm, Space, Tabs, message } from "antd";
 import { DeleteOutlined, EditOutlined, KeyOutlined } from "@ant-design/icons";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import { deleteUser, getUser } from "@/services/users";
 import { PERMISSIONS } from "../../../../config/permissions";
@@ -15,7 +15,11 @@ import PasswordModal from "@/components/PasswordModal";
 export default function UserDetail() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
-  const access = useAccess();
+  const { can } = useAccess();
+
+  const canUpdate = can(PERMISSIONS.AUTH.USERS.UPDATE);
+  const canChangePassword = can(PERMISSIONS.AUTH.USERS.CHANGE_PASSWORD);
+  const canDelete = can(PERMISSIONS.AUTH.USERS.DELETE);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false); // NEW
@@ -42,7 +46,7 @@ export default function UserDetail() {
       loading={loading}
       title={user?.name ?? "User"}
       extra={[
-        access[PERMISSIONS.AUTH.USERS.UPDATE] && (
+        canUpdate && (
           <Button
             key="edit"
             icon={<EditOutlined />}
@@ -51,7 +55,7 @@ export default function UserDetail() {
             Edit
           </Button>
         ),
-        access[PERMISSIONS.AUTH.USERS.CHANGE_PASSWORD] && (
+        canChangePassword && (
           <Button
             key="reset-password"
             icon={<KeyOutlined />}
@@ -60,7 +64,7 @@ export default function UserDetail() {
             Reset password
           </Button>
         ),
-        access[PERMISSIONS.AUTH.USERS.DELETE] && (
+        canDelete && (
           <Popconfirm
             key="delete"
             title="Delete this user?"

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useAccess } from "@umijs/max";
 import { Switch } from "antd";
 import type { ProColumns } from "@ant-design/pro-components";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import { EntityTable } from "@/components/EntityTable";
 
@@ -21,9 +21,9 @@ type Props = {
 };
 
 export default function ResultsTab({ snapshot, refreshKey, onChanged }: Props) {
-  const access = useAccess();
+  const { can } = useAccess();
   // Adjust to your real permission name.
-  const canPost = access[PERMISSIONS.FINANCE.SNAPSHOT.POST];
+  const canPost = can(PERMISSIONS.FINANCE.SNAPSHOT.POST);
   const readOnly = snapshot.is_locked || !canPost;
 
   const {

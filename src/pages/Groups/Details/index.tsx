@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 import { PageContainer } from "@ant-design/pro-components";
 import { useParams } from "@umijs/max";
 import { Button } from "antd";

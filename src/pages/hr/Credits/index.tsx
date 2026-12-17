@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ActionType } from "@ant-design/pro-components";
 import { PageContainer } from "@ant-design/pro-components";
 import { Button } from "antd";
@@ -8,7 +8,6 @@ import { useAccess } from "@umijs/max";
 import { ServerTable } from "@/components/tables/ServerTable";
 import { PERMISSIONS } from "../../../../config/permissions";
 import { getCredits } from "@/services/hr";
-import type { PageQuery } from "@/types/api";
 import type { Credit, CreditFilters } from "@/types/hr";
 import { getCreditColumns } from "./creditColumns";
 import CreditFormModal from "./CreditFormModal";
@@ -41,20 +40,6 @@ export default function CreditsPage() {
 
   const reload = () => actionRef.current?.reload();
 
-  const fetcher = useCallback((params: PageQuery & CreditFilters) => {
-    const employeeId =
-      typeof params.employee_id === "number"
-        ? params.employee_id
-        : params.employee_id == null
-          ? undefined
-          : Number(params.employee_id);
-
-    return getCredits({
-      ...params,
-      employee_id: Number.isFinite(employeeId) ? employeeId : undefined,
-    });
-  }, []);
-
   // TODO: de revizuit daca este nevoie can(PERMISSIONS.HR.CREDITS.UPDATE) pentru canPayOff si canCancel
   const columns = getCreditColumns({
     canEdit: can(PERMISSIONS.HR.CREDITS.UPDATE),
@@ -70,7 +55,7 @@ export default function CreditsPage() {
       <ServerTable<Credit, CreditFilters>
         actionRef={actionRef}
         columns={columns}
-        fetcher={fetcher}
+        fetcher={getCredits}
         toolBarRender={() =>
           can(PERMISSIONS.HR.CREDITS.CREATE)
             ? [

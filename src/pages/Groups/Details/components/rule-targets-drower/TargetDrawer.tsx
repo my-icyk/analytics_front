@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Drawer, message } from "antd";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import {
   getTargets,
@@ -46,17 +46,11 @@ export default function TargetsDrawer({
 
   const modal = useEditModal<Target>();
 
-  const { runAsync: copyTargets } = useRequest(
-    (sourceRuleId: number) =>
-      copyTargetsFromRule(groupId, ruleId!, sourceRuleId),
-    {
-      manual: true,
-      onSuccess: () => {
-        message.success("Targets copied");
-        refresh();
-      },
-    },
-  );
+  const copyTargets = async (sourceRuleId: number) => {
+    await copyTargetsFromRule(groupId, ruleId!, sourceRuleId);
+    message.success("Targets copied");
+    await refresh();
+  };
   const { run: removeTarget } = useRequest(
     (id: number) => deleteTarget(groupId, ruleId!, id),
     {
@@ -68,20 +62,22 @@ export default function TargetsDrawer({
     },
   );
 
-  const { runAsync: saveTarget, loading: saving } = useRequest(
-    (payload: TargetCreate) =>
-      modal.record
-        ? updateTarget(groupId, ruleId!, modal.record.id, payload)
-        : createTarget(groupId, ruleId!, payload),
-    {
-      manual: true,
-      onSuccess: () => {
-        message.success("Saved");
-        modal.close();
-        refresh();
-      },
-    },
-  );
+  const [saving, setSaving] = useState(false);
+  const saveTarget = async (payload: TargetCreate) => {
+    setSaving(true);
+    try {
+      if (modal.record) {
+        await updateTarget(groupId, ruleId!, modal.record.id, payload);
+      } else {
+        await createTarget(groupId, ruleId!, payload);
+      }
+      message.success("Saved");
+      modal.close();
+      await refresh();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const columns = useMemo(
     () => getColumns(modal.openEdit, removeTarget),

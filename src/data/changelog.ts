@@ -23,6 +23,37 @@ export type ChangelogRelease = {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: "1.0.8",
+    date: "2026-12-17",
+    title: "Server Tables and Request Cleanup",
+    changes: [
+      {
+        type: "changed",
+        module: "Finance",
+        description:
+          "Moved Groups, Department Repartitions, and Snapshot management to the shared ServerTable pattern.",
+      },
+      {
+        type: "changed",
+        module: "App",
+        description:
+          "Replaced ahooks request usage in application components with UmiJS useRequest and shared promise-based hooks.",
+      },
+      {
+        type: "changed",
+        module: "App",
+        description:
+          "Updated the shared save-entity hook for create/update operations with consistent loading and modal error handling.",
+      },
+      {
+        type: "fixed",
+        module: "Finance",
+        description:
+          "Fixed Snapshot modals so save, lock, unlock, and update actions await the real API request.",
+      },
+    ],
+  },
+  {
     version: "1.0.7",
     date: "2026-12-16",
     title: "Employee Credits",

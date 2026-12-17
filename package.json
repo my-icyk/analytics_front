@@ -1,6 +1,6 @@
 {
   "name": "my-app",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "scripts": {
     "dev": "max dev",
@@ -13,7 +13,6 @@
     "@ant-design/icons": "^5.6.1",
     "@ant-design/pro-components": "^2.8.10",
     "@umijs/max": "^4.7.23",
-    "ahooks": "^3.10.0",
     "antd": "^5.29.3",
     "lodash": "^4.18.1",
     "qs": "^6.16.0",
