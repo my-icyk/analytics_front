@@ -42,6 +42,7 @@ export default function CreditsPage() {
 
   // TODO: de revizuit daca este nevoie can(PERMISSIONS.HR.CREDITS.UPDATE) pentru canPayOff si canCancel
   const columns = getCreditColumns({
+    canOpenEmployee: can(PERMISSIONS.HR.EMPLOYEES.READ),
     canEdit: can(PERMISSIONS.HR.CREDITS.UPDATE),
     canPayOff: can(PERMISSIONS.HR.CREDITS.UPDATE),
     canCancel: can(PERMISSIONS.HR.CREDITS.UPDATE),

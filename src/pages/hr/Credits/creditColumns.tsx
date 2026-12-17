@@ -11,6 +11,7 @@ import {
 import type { Credit } from "@/types/hr";
 import { getEmployeeLookup } from "@/services/hr";
 import { lookupSelectColumn } from "@/components/columns";
+import { PermissionLink } from "@/components/PermissionLink";
 import type { CreditActionType } from "./ActionModals";
 
 const usd = new Intl.NumberFormat("en-US", {
@@ -26,6 +27,7 @@ const statusColorMap: Record<Credit["status"], string> = {
 };
 
 type Options = {
+  canOpenEmployee: boolean;
   canEdit: boolean;
   canPayOff: boolean;
   canCancel: boolean;
@@ -35,6 +37,7 @@ type Options = {
 };
 
 export const getCreditColumns = ({
+  canOpenEmployee,
   canEdit,
   canPayOff,
   canCancel,
@@ -61,7 +64,14 @@ export const getCreditColumns = ({
     sorter: true,
     search: false,
     width: 220,
-    render: (_, credit) => credit.employee.name,
+    render: (_, credit) => (
+      <PermissionLink
+        to={`/hr/employees/${credit.employee_id}`}
+        canAccess={canOpenEmployee}
+      >
+        {credit.employee.name}
+      </PermissionLink>
+    ),
   },
 
   {
