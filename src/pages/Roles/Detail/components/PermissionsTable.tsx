@@ -1,6 +1,6 @@
 import { SaveOutlined, UndoOutlined } from "@ant-design/icons";
 import { Button, Card, Empty, Input, Space, Spin, Tag, message } from "antd";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 import { useCallback, useMemo, useState } from "react";
 
 import { usePermissions } from "@/hooks/useReferenceData";
@@ -14,6 +14,7 @@ export default function PermissionsTable({ roleId }: { roleId: number }) {
   const [initial, setInitial] = useState<Set<number>>(new Set());
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [search, setSearch] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const {
     loading: loadingRole,
@@ -21,21 +22,12 @@ export default function PermissionsTable({ roleId }: { roleId: number }) {
     refresh: refreshRole,
   } = useRequest(() => getRolePermissions(roleId), {
     refreshDeps: [roleId],
-    onBefore: () => {
-      setInitial(new Set());
-      setSelected(new Set());
-    },
     onSuccess: (permissions) => {
       const ids = new Set(permissions.map((p) => p.id));
       setInitial(ids);
       setSelected(new Set(ids));
     },
   });
-
-  const { loading: saving, runAsync: savePermissions } = useRequest(
-    assignRolePermissions,
-    { manual: true },
-  );
 
   const tree = useMemo(() => buildPermissionTree(all, search), [all, search]);
   const dirty = !areSetsEqual(selected, initial);
@@ -52,12 +44,15 @@ export default function PermissionsTable({ roleId }: { roleId: number }) {
 
   const save = async () => {
     if (disabled || !dirty) return;
+    setSaving(true);
     try {
-      await savePermissions(roleId, [...selected]);
+      await assignRolePermissions(roleId, [...selected]);
       message.success("Permissions saved");
-      refreshRole(); // refetch, and onSuccess resets initial + selected
+      await refreshRole(); // refetch, and onSuccess resets initial + selected
     } catch {
       message.error("Failed to save permissions");
+    } finally {
+      setSaving(false);
     }
   };
 

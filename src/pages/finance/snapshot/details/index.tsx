@@ -3,7 +3,7 @@ import { PageContainer } from "@ant-design/pro-components";
 import { history, useAccess, useParams } from "@umijs/max";
 import { Button, Result, Space, Tag } from "antd";
 import { LockOutlined, SyncOutlined, UnlockOutlined } from "@ant-design/icons";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 import dayjs from "dayjs";
 
 import { SNAPSHOT_TABS, SnapshotTabKey } from "@/constants/finance/snapshots";

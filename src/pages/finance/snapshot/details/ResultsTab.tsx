@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useAccess } from "@umijs/max";
 import { Switch } from "antd";
 import type { ProColumns } from "@ant-design/pro-components";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import { EntityTable } from "@/components/EntityTable";
 

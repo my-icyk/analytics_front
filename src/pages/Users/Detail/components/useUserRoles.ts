@@ -1,4 +1,4 @@
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 import { message } from "antd";
 import { useCallback, useMemo, useState } from "react";
 
@@ -20,13 +20,9 @@ export function useUserRoles(userId: number) {
   const {
     loading: loadingUser,
     error: loadError,
-    refreshAsync,
+    refresh,
   } = useRequest(() => getUserRoles(userId), {
     refreshDeps: [userId],
-    onBefore: () => {
-      setInitial(new Set());
-      setSelected(new Set());
-    },
     onSuccess: (roles) => {
       const ids = new Set<number>(roles.map((role) => role.id));
       setInitial(ids);
@@ -37,9 +33,7 @@ export function useUserRoles(userId: number) {
     },
   });
 
-  const { loading: saving, runAsync: saveRoles } = useRequest(assignUserRoles, {
-    manual: true,
-  });
+  const [saving, setSaving] = useState(false);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -87,12 +81,15 @@ export function useUserRoles(userId: number) {
   const save = async () => {
     if (disabled || !dirty) return;
 
+    setSaving(true);
     try {
-      await saveRoles(userId, [...selected]);
-      await refreshAsync();
+      await assignUserRoles(userId, [...selected]);
+      await refresh();
       message.success("Roles saved");
     } catch {
       message.error("Failed to save roles");
+    } finally {
+      setSaving(false);
     }
   };
 

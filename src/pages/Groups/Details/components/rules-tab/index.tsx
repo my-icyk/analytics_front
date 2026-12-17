@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { message } from "antd";
 import { PERMISSIONS } from "../../../../../../config/permissions";
 import { useState } from "react";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import {
   getRules,
@@ -42,21 +42,25 @@ export default function RulesTab({ groupId }: { groupId: number }) {
     },
   );
 
-  const { runAsync: saveRule, loading: saving } = useRequest(
-    (payload: RuleCreate) =>
-      modal.record
-        ? updateRule(groupId, modal.record.id, payload)
-        : createRule(groupId, payload),
-    {
-      manual: true,
-      onSuccess: () => {
-        message.success("Saved");
-        modal.close();
-        refresh();
-      },
-      onError: () => message.error("Could not save the rule"),
-    },
-  );
+  const [saving, setSaving] = useState(false);
+  const saveRule = async (payload: RuleCreate) => {
+    setSaving(true);
+    try {
+      if (modal.record) {
+        await updateRule(groupId, modal.record.id, payload);
+      } else {
+        await createRule(groupId, payload);
+      }
+      message.success("Saved");
+      modal.close();
+      await refresh();
+    } catch {
+      message.error("Could not save the rule");
+      throw new Error("Could not save the rule");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const columns = useMemo(
     () => getColumns(can, modal.openEdit, removeRule, setTargetsRule),

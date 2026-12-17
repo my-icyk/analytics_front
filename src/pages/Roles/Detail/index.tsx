@@ -18,7 +18,7 @@ import {
   KeyOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 import { useState } from "react";
 import { deleteRole, getRole } from "@/services/roles";
 import { StatCard } from "@/components/StatCard";

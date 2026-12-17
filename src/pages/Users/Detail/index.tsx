@@ -3,7 +3,7 @@ import { useState } from "react";
 import { history, useAccess, useParams } from "@umijs/max";
 import { Button, Card, Popconfirm, Space, Tabs, message } from "antd";
 import { DeleteOutlined, EditOutlined, KeyOutlined } from "@ant-design/icons";
-import { useRequest } from "ahooks";
+import { useRequest } from "@umijs/max";
 
 import { deleteUser, getUser } from "@/services/users";
 import { PERMISSIONS } from "../../../../config/permissions";
