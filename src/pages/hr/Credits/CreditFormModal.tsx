@@ -20,6 +20,7 @@ type Props = {
   creditId?: number;
   employeeId?: number;
   employeeName?: string;
+  fixedEmployee?: boolean;
   onSuccess?: () => void;
 };
 
@@ -37,6 +38,7 @@ export default function CreditFormModal({
   creditId,
   employeeId,
   employeeName,
+  fixedEmployee,
   onSuccess,
 }: Props) {
   const isEdit = creditId !== undefined;
@@ -51,7 +53,7 @@ export default function CreditFormModal({
       modalProps={{ destroyOnHidden: true, maskClosable: false }}
       params={{ creditId }}
       initialValues={
-        isEdit && employeeId
+        employeeId
           ? {
               employee: { value: employeeId, label: employeeName ?? "Employee" },
             }
@@ -118,6 +120,7 @@ export default function CreditFormModal({
       >
         <DebounceSelect<LookupOption>
           placeholder="Search for an employee"
+          disabled={fixedEmployee}
           fetchOptions={async (search) => getEmployeeLookup(search)}
         />
       </ProFormItem>

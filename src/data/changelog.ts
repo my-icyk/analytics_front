@@ -47,6 +47,12 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         type: "added",
+        module: "HR",
+        description:
+          "Added an employee-scoped Credits tab with create, edit, pay-off, cancel, and delete actions.",
+      },
+      {
+        type: "added",
         module: "Finance",
         description:
           "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",

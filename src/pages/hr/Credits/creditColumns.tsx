@@ -32,6 +32,8 @@ type Options = {
   canPayOff: boolean;
   canCancel: boolean;
   canDelete: boolean;
+  showEmployeeFilter?: boolean;
+  showEmployeeColumn?: boolean;
   onEdit: (credit: Credit) => void;
   onAction: (type: CreditActionType, credit: Credit) => void;
 };
@@ -42,6 +44,8 @@ export const getCreditColumns = ({
   canPayOff,
   canCancel,
   canDelete,
+  showEmployeeFilter = true,
+  showEmployeeColumn = true,
   onEdit,
   onAction,
 }: Options): ProColumns<Credit>[] => [
@@ -50,21 +54,21 @@ export const getCreditColumns = ({
     dataIndex: "id",
     search: false,
   },
-  lookupSelectColumn<Credit>({
+  ...(showEmployeeFilter ? [lookupSelectColumn<Credit>({
     title: "Employee",
     dataIndex: "employee_id",
     lookup: getEmployeeLookup,
     placeholder: "Filter by employee",
     multiple: false,
-  }),
+  })] : []),
 
-  {
+  ...(showEmployeeColumn ? [{
     title: "Employee",
     dataIndex: "employee",
     sorter: true,
     search: false,
     width: 220,
-    render: (_, credit) => (
+    render: (_: unknown, credit: Credit) => (
       <PermissionLink
         to={`/hr/employees/${credit.employee_id}`}
         canAccess={canOpenEmployee}
@@ -72,7 +76,7 @@ export const getCreditColumns = ({
         {credit.employee.name}
       </PermissionLink>
     ),
-  },
+  }] : []),
 
   {
     title: "Credit",
