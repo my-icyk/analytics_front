@@ -39,7 +39,7 @@ export default function RuleFormModal({
               valid_to: initialValues.valid_to
                 ? (dayjs(initialValues.valid_to) as unknown as string)
                 : undefined,
-              percent_value: initialValues.percent_value,
+              percent_value: Number(initialValues.percent_value),
             }
           : {}
       }
@@ -87,20 +87,8 @@ export default function RuleFormModal({
         max={100}
         tooltip="Share of the total, from 0 to 100. Decimals are allowed (e.g. 12.5). Default is 100%."
         placeholder="100"
-        fieldProps={{
-          precision: 2,
-          step: 1,
-          addonAfter: "%",
-        }}
-        rules={[
-          { required: true, message: "Enter a percentage" },
-          {
-            type: "number",
-            min: 0,
-            max: 100,
-            message: "Must be between 0 and 100",
-          },
-        ]}
+        fieldProps={{ precision: 2, step: 1, addonAfter: "%" }}
+        rules={[{ required: true, message: "Enter a percentage" }]}
       />
     </ModalForm>
   );
