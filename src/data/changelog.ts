@@ -45,6 +45,18 @@ export const changelog: ChangelogRelease[] = [
         description:
           "Added permission-controlled purchase-limit editing for employees with USD formatting and positive whole-number validation.",
       },
+      {
+        type: "added",
+        module: "Finance",
+        description:
+          "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",
+      },
+      {
+        type: "fixed",
+        module: "Finance",
+        description:
+          "Fixed percentage validation so decimal values such as 100.00 are accepted between 0 and 100.",
+      },
     ],
   },
   {
