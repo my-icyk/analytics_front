@@ -8,6 +8,7 @@ import { lookupGroups } from "@/services/groups";
 import type { Target, TargetCreate } from "@/types/rules";
 import { ALLOCATION_OPTIONS } from "@/types/rules";
 import { Typography } from "antd";
+import { ProFormPercent } from "@/components/form/ProFormPercent";
 
 type Props = {
   open: boolean;
@@ -93,17 +94,7 @@ export default function TargetFormModal({
               left after the direct and static targets.
             </Typography.Paragraph>
           ) : (
-            <ProFormDigit
-              name="percent_value"
-              label="Percentage"
-              initialValue={100}
-              min={0}
-              max={100}
-              tooltip="Share of the total, from 0 to 100. Decimals are allowed (e.g. 12.5). Default is 100%."
-              placeholder="100"
-              fieldProps={{ precision: 2, step: 1, addonAfter: "%" }}
-              rules={[{ required: true, message: "Enter a percentage" }]}
-            />
+            <ProFormPercent name="percent_value" />
           )
         }
       </ProFormDependency>
