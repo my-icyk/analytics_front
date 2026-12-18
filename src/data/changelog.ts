@@ -23,6 +23,49 @@ export type ChangelogRelease = {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: "1.0.9",
+    date: "2026-12-17",
+    title: "Employee Detail Enhancements",
+    changes: [
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Redesigned the employee detail page with a profile header, Overview tab, and Credits tab.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated the Employee Overview to display information in a one-column layout with labels fixed to 20% width.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added permission-controlled purchase-limit editing for employees with USD formatting and positive whole-number validation.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added an employee-scoped Credits tab with create, edit, pay-off, cancel, and delete actions.",
+      },
+      {
+        type: "added",
+        module: "Finance",
+        description:
+          "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",
+      },
+      {
+        type: "fixed",
+        module: "Finance",
+        description:
+          "Fixed percentage validation so decimal values such as 100.00 are accepted between 0 and 100.",
+      },
+    ],
+  },
+  {
     version: "1.0.8",
     date: "2026-12-17",
     title: "Server Tables and Request Cleanup",
@@ -50,6 +93,18 @@ export const changelog: ChangelogRelease[] = [
         module: "Finance",
         description:
           "Fixed Snapshot modals so save, lock, unlock, and update actions await the real API request.",
+      },
+      {
+        type: "changed",
+        module: "Finance",
+        description:
+          "Updated the Group Details page to use the shared entity header and tabs layout.",
+      },
+      {
+        type: "changed",
+        module: "Finance",
+        description:
+          "Updated the Group Overview information to match the one-column description style used by Employee Details.",
       },
     ],
   },
