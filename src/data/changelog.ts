@@ -53,6 +53,12 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         type: "added",
+        module: "HR",
+        description:
+          "Added employee overview stat cards for current debt, current purchases, working hours, remaining vacation days, and available purchase amount.",
+      },
+      {
+        type: "added",
         module: "Finance",
         description:
           "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",

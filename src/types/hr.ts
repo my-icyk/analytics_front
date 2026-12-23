@@ -6,7 +6,7 @@ export type EmployeeStats = {
   current_debt: string;
   current_purchases: string;
   working_hours: string;
-  remaining_vacation_days: string;
+  remaining_vacation_days: number | string;
 };
 
 export type Employee = {

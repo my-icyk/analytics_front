@@ -9,11 +9,19 @@ import {
   Typography,
   message,
 } from "antd";
-import { EditOutlined } from "@ant-design/icons";
+import {
+  CalendarOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+  EditOutlined,
+  ShoppingOutlined,
+  WalletOutlined,
+} from "@ant-design/icons";
 
 import { updatePurchaseLimit } from "@/services/hr";
 import type { Employee } from "@/types/hr";
 import { PERMISSIONS } from "../../../../../../config/permissions";
+import { StatCard } from "@/components/StatCard";
 
 type Props = {
   employee: Employee;
@@ -45,6 +53,21 @@ export default function EmployeeOverviewTab({
       }).format(purchaseLimitValue)
     : "-";
 
+  const stats = employee.stats;
+  const currentDebt = stats ? Number(stats.current_debt) : null;
+  const currentPurchases = stats ? Number(stats.current_purchases) : null;
+  const workingHours = stats ? Number(stats.working_hours) : null;
+  const remainingVacationDays =
+    stats?.remaining_vacation_days != null
+      ? Number(stats.remaining_vacation_days)
+      : null;
+  const availableForPurchase =
+    currentPurchases != null && Number.isFinite(currentPurchases)
+      ? Math.max(0, purchaseLimitValue - currentPurchases)
+      : null;
+
+  const usdPrefix = "$";
+
   const handleSave = async () => {
     if (
       purchaseLimit === null ||
@@ -69,110 +92,165 @@ export default function EmployeeOverviewTab({
   };
 
   return (
-    <Descriptions
-      bordered
-      column={1}
-      size="middle"
-      labelStyle={{ width: "20%", minWidth: 160 }}
-      items={[
-        {
-          key: "employee-ref",
-          label: "Employee ref",
-          children: (
-            <Typography.Text copyable>
-              {employee.employee_ref || "-"}
-            </Typography.Text>
-          ),
-        },
-        {
-          key: "fiscal-code",
-          label: "Fiscal code",
-          children: (
-            <Typography.Text copyable>
-              {employee.fiscal_code || "-"}
-            </Typography.Text>
-          ),
-        },
-        {
-          key: "department",
-          label: "Department",
-          children: employee.department_name || "-",
-        },
-        {
-          key: "email",
-          label: "Email / UPN",
-          children: employee.user_principal_name ? (
-            <Typography.Link href={`mailto:${employee.user_principal_name}`}>
-              {employee.user_principal_name}
-            </Typography.Link>
-          ) : (
-            "-"
-          ),
-        },
-        {
-          key: "username",
-          label: "Username",
-          children: (
-            <Typography.Text copyable>
-              {employee.user_name || "-"}
-            </Typography.Text>
-          ),
-        },
-        {
-          key: "purchase-limit",
-          label: "Purchase limit",
-          children: editing ? (
-            <Space>
-              <InputNumber
-                value={purchaseLimit}
-                min={1}
-                precision={0}
-                controls={false}
-                prefix="$"
-                onChange={setPurchaseLimit}
-                parser={(value) =>
-                  value?.replace(/[^0-9]/g, "") as unknown as number
-                }
-                style={{ width: 180 }}
-                aria-label="Purchase limit"
-              />
-              <Button
-                type="primary"
-                size="small"
-                loading={saving}
-                onClick={handleSave}
-              >
-                Save
-              </Button>
-              <Button
-                size="small"
-                disabled={saving}
-                onClick={() => {
-                  setPurchaseLimit(Number(employee.purchase_limit) || 0);
-                  setEditing(false);
-                }}
-              >
-                Cancel
-              </Button>
-            </Space>
-          ) : (
-            <Flex justify="space-between" align="center" gap={16}>
+    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+      <Flex gap={16} wrap>
+        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+          <StatCard
+            title="Current debt"
+            value={Number.isFinite(currentDebt ?? NaN) ? currentDebt ?? undefined : undefined}
+            prefix={usdPrefix}
+            precision={2}
+            icon={<DollarOutlined />}
+            color="#cf1322"
+          />
+        </div>
+        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+          <StatCard
+            title="Current purchases"
+            value={Number.isFinite(currentPurchases ?? NaN) ? currentPurchases ?? undefined : undefined}
+            prefix={usdPrefix}
+            precision={2}
+            icon={<ShoppingOutlined />}
+            color="#1677ff"
+          />
+        </div>
+        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+          <StatCard
+            title="Working hours"
+            value={Number.isFinite(workingHours ?? NaN) ? workingHours ?? undefined : undefined}
+            suffix="h"
+            precision={2}
+            icon={<ClockCircleOutlined />}
+            color={workingHours != null && workingHours < 0 ? "#fa8c16" : "#52c41a"}
+          />
+        </div>
+        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+          <StatCard
+            title="Remaining vacation"
+            value={Number.isFinite(remainingVacationDays ?? NaN) ? remainingVacationDays ?? undefined : undefined}
+            suffix="days"
+            precision={0}
+            icon={<CalendarOutlined />}
+            color="#722ed1"
+          />
+        </div>
+        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+          <StatCard
+            title="Available for purchase"
+            value={Number.isFinite(availableForPurchase ?? NaN) ? availableForPurchase ?? undefined : undefined}
+            prefix={usdPrefix}
+            precision={2}
+            icon={<WalletOutlined />}
+            color="#13c2c2"
+          />
+        </div>
+      </Flex>
+
+      <Descriptions
+        bordered
+        column={1}
+        size="middle"
+        labelStyle={{ width: "20%", minWidth: 160 }}
+        items={[
+          {
+            key: "employee-ref",
+            label: "Employee ref",
+            children: (
               <Typography.Text copyable>
-                {formattedPurchaseLimit}
+                {employee.employee_ref || "-"}
               </Typography.Text>
-              {canUpdate && (
+            ),
+          },
+          {
+            key: "fiscal-code",
+            label: "Fiscal code",
+            children: (
+              <Typography.Text copyable>
+                {employee.fiscal_code || "-"}
+              </Typography.Text>
+            ),
+          },
+          {
+            key: "department",
+            label: "Department",
+            children: employee.department_name || "-",
+          },
+          {
+            key: "email",
+            label: "Email / UPN",
+            children: employee.user_principal_name ? (
+              <Typography.Link href={`mailto:${employee.user_principal_name}`}>
+                {employee.user_principal_name}
+              </Typography.Link>
+            ) : (
+              "-"
+            ),
+          },
+          {
+            key: "username",
+            label: "Username",
+            children: (
+              <Typography.Text copyable>
+                {employee.user_name || "-"}
+              </Typography.Text>
+            ),
+          },
+          {
+            key: "purchase-limit",
+            label: "Purchase limit",
+            children: editing ? (
+              <Space>
+                <InputNumber
+                  value={purchaseLimit}
+                  min={1}
+                  precision={0}
+                  controls={false}
+                  prefix="$"
+                  onChange={setPurchaseLimit}
+                  parser={(value) =>
+                    value?.replace(/[^0-9]/g, "") as unknown as number
+                  }
+                  style={{ width: 180 }}
+                  aria-label="Purchase limit"
+                />
+                <Button
+                  type="primary"
+                  size="small"
+                  loading={saving}
+                  onClick={handleSave}
+                >
+                  Save
+                </Button>
                 <Button
                   size="small"
-                  icon={<EditOutlined />}
-                  onClick={() => setEditing(true)}
+                  disabled={saving}
+                  onClick={() => {
+                    setPurchaseLimit(Number(employee.purchase_limit) || 0);
+                    setEditing(false);
+                  }}
                 >
-                  Edit
+                  Cancel
                 </Button>
-              )}
-            </Flex>
-          ),
-        },
-      ]}
-    />
+              </Space>
+            ) : (
+              <Flex justify="space-between" align="center" gap={16}>
+                <Typography.Text copyable>
+                  {formattedPurchaseLimit}
+                </Typography.Text>
+                {canUpdate && (
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    onClick={() => setEditing(true)}
+                  >
+                    Edit
+                  </Button>
+                )}
+              </Flex>
+            ),
+          },
+        ]}
+      />
+    </Space>
   );
 }
