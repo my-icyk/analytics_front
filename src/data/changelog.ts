@@ -53,6 +53,30 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         type: "added",
+        module: "HR",
+        description:
+          "Added employee overview stat cards for current debt, current purchases, working hours, remaining vacation days, and available purchase amount.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Formatted employee working-hours values as hours and minutes, for example 2h 50min.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Added dynamic working-hours status with green Ahead, red Behind, and neutral On states.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added employee statistics to My Profile and extracted the five stat cards into a reusable component shared with Employee Details.",
+      },
+      {
+        type: "added",
         module: "Finance",
         description:
           "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",

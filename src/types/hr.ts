@@ -2,15 +2,23 @@
 
 import { TablePagination } from "./api";
 
+export type EmployeeStats = {
+  current_debt: string;
+  current_purchases: string;
+  working_hours: string;
+  remaining_vacation_days: number | string;
+};
+
 export type Employee = {
   id: number;
   name: string;
   employee_ref: string;
-  department_name: string;
-  user_principal_name: string;
+  department_name: string | null;
+  user_principal_name: string | null;
   fiscal_code: string;
-  user_name: string;
+  user_name: string | null;
   purchase_limit: string;
+  stats: EmployeeStats | null;
 };
 
 export type EmployeePageResult = {
