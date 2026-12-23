@@ -71,6 +71,12 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         type: "added",
+        module: "HR",
+        description:
+          "Added employee statistics to My Profile and extracted the five stat cards into a reusable component shared with Employee Details.",
+      },
+      {
+        type: "added",
         module: "Finance",
         description:
           "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",

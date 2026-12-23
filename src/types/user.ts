@@ -2,6 +2,8 @@
 
 import type { PermissionName } from "../../config/permissions";
 
+import type { EmployeeStats } from "./hr";
+
 export type UserRole = "admin" | "user";
 export type UserStatus = "active" | "disabled";
 
@@ -44,6 +46,8 @@ export type EmployeeDetails = {
   work: string | null;
   birth_date: string | null;
   top_departament_name: string | null;
+  purchase_limit?: string | number | null;
+  stats?: EmployeeStats | null;
 };
 
 export type CurrentUser = {
@@ -53,6 +57,8 @@ export type CurrentUser = {
   email: string;
   created_at: string;
   is_admin: boolean;
+  purchase_limit?: string | number | null;
+  stats?: EmployeeStats | null;
 
   roles: string[];
   permissions: PermissionName[];

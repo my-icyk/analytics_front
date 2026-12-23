@@ -10,19 +10,13 @@ import {
   message,
 } from "antd";
 import {
-  CalendarOutlined,
-  ClockCircleOutlined,
-  DollarOutlined,
   EditOutlined,
-  ShoppingOutlined,
-  WalletOutlined,
 } from "@ant-design/icons";
 
 import { updatePurchaseLimit } from "@/services/hr";
 import type { Employee } from "@/types/hr";
 import { PERMISSIONS } from "../../../../../../config/permissions";
-import { StatCard } from "@/components/StatCard";
-import { formatDecimalHours } from "@/utils/formatDuration";
+import { EmployeeStatsCards } from "@/components/hr/EmployeeStatsCards";
 
 type Props = {
   employee: Employee;
@@ -54,37 +48,6 @@ export default function EmployeeOverviewTab({
       }).format(purchaseLimitValue)
     : "-";
 
-  const stats = employee.stats;
-  const currentDebt = stats ? Number(stats.current_debt) : null;
-  const currentPurchases = stats ? Number(stats.current_purchases) : null;
-  const workingHours = stats ? Number(stats.working_hours) : null;
-  const remainingVacationDays =
-    stats?.remaining_vacation_days != null
-      ? Number(stats.remaining_vacation_days)
-      : null;
-  const availableForPurchase =
-    currentPurchases != null && Number.isFinite(currentPurchases)
-      ? Math.max(0, purchaseLimitValue - currentPurchases)
-      : null;
-  const workingHoursStatus =
-    workingHours == null
-      ? "Unavailable"
-      : workingHours < 0
-        ? "Behind"
-        : workingHours > 0
-          ? "Ahead"
-          : "On";
-  const workingHoursColor =
-    workingHours == null
-      ? "#8c8c8c"
-      : workingHours < 0
-        ? "#ff4d4f"
-        : workingHours > 0
-          ? "#52c41a"
-          : "#8c8c8c";
-
-  const usdPrefix = "$";
-
   const handleSave = async () => {
     if (
       purchaseLimit === null ||
@@ -110,61 +73,10 @@ export default function EmployeeOverviewTab({
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      <Flex gap={16} wrap>
-        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-          <StatCard
-            title="Current debt"
-            value={Number.isFinite(currentDebt ?? NaN) ? currentDebt ?? undefined : undefined}
-            prefix={usdPrefix}
-            precision={2}
-            icon={<DollarOutlined />}
-            color="#cf1322"
-          />
-        </div>
-        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-          <StatCard
-            title="Current purchases"
-            value={Number.isFinite(currentPurchases ?? NaN) ? currentPurchases ?? undefined : undefined}
-            prefix={usdPrefix}
-            precision={2}
-            icon={<ShoppingOutlined />}
-            color="#1677ff"
-          />
-        </div>
-        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-          <StatCard
-            title={workingHoursStatus}
-            value={
-              Number.isFinite(workingHours ?? NaN)
-                ? formatDecimalHours(workingHours as number)
-                : undefined
-            }
-            icon={<ClockCircleOutlined />}
-            color={workingHoursColor}
-            valueStyle={{ color: workingHoursColor }}
-          />
-        </div>
-        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-          <StatCard
-            title="Remaining vacation"
-            value={Number.isFinite(remainingVacationDays ?? NaN) ? remainingVacationDays ?? undefined : undefined}
-            suffix="days"
-            precision={0}
-            icon={<CalendarOutlined />}
-            color="#722ed1"
-          />
-        </div>
-        <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-          <StatCard
-            title="Available for purchase"
-            value={Number.isFinite(availableForPurchase ?? NaN) ? availableForPurchase ?? undefined : undefined}
-            prefix={usdPrefix}
-            precision={2}
-            icon={<WalletOutlined />}
-            color="#13c2c2"
-          />
-        </div>
-      </Flex>
+      <EmployeeStatsCards
+        stats={employee.stats}
+        purchaseLimit={employee.purchase_limit}
+      />
 
       <Descriptions
         bordered

@@ -18,6 +18,7 @@ import {
 import PasswordModal from "@/components/PasswordModal";
 import { formatDate } from "@/utils/formatDate";
 import { CurrentUser, EmployeeDetails } from "@/types/user";
+import { EmployeeStatsCards } from "@/components/hr/EmployeeStatsCards";
 
 const { Title, Text } = Typography;
 
@@ -162,6 +163,26 @@ export default function MePage() {
               </div>
             </Space>
           </ProCard>
+
+          {(user.employee_details || user.stats || user.purchase_limit != null) && (
+            <ProCard colSpan={24} bordered title="Employee Statistics">
+              <EmployeeStatsCards
+                stats={
+                  {
+                    ...user.stats,
+                    ...user.employee_details,
+                    stats:
+                      user.employee_details?.stats ??
+                      user.stats ??
+                      undefined,
+                  }
+                }
+                purchaseLimit={
+                  user.employee_details?.purchase_limit ?? user.purchase_limit
+                }
+              />
+            </ProCard>
+          )}
 
           {/* Personal information */}
           <ProCard

@@ -39,8 +39,8 @@ export function StatCard({
         <Statistic
           title={title}
           value={value ?? "-"}
-          prefix={prefix}
-          suffix={suffix}
+          prefix={value == null ? undefined : prefix}
+          suffix={value == null ? undefined : suffix}
           precision={typeof value === "number" ? precision : undefined}
           valueStyle={valueStyle}
         />
