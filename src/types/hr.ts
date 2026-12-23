@@ -42,10 +42,16 @@ export type Credit = {
   start_month: string; // ISO date
   status: "active" | "completed" | "cancelled" | "paid_off";
   paid_off_on?: string | null; // ISO date
-  comments?: string;
+  comments?: string | null;
   created_at: string; // ISO timestamp
-  created_by: number;
-  updated_at: string; // ISO timestamp
+  created_by: string;
+  updated_at: string | null; // ISO timestamp
+  repartitions?: CreditRepartition[];
+};
+
+export type CreditRepartition = {
+  end_of_month: string;
+  remaining_amount: string;
 };
 
 export type CreditListResponse = {

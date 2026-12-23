@@ -15,6 +15,7 @@ import {
   type CreditAction,
   type CreditActionType,
 } from "@/pages/hr/Credits/ActionModals";
+import CreditDrawer from "@/pages/hr/Credits/CreditDrawer";
 
 export default function EmployeeCreditsTab({
   employee,
@@ -26,6 +27,7 @@ export default function EmployeeCreditsTab({
   const [formOpen, setFormOpen] = useState(false);
   const [editingCredit, setEditingCredit] = useState<Credit>();
   const [action, setAction] = useState<CreditAction | null>(null);
+  const [detailCredit, setDetailCredit] = useState<Credit>();
 
   const openCreate = () => {
     setEditingCredit(undefined);
@@ -40,7 +42,9 @@ export default function EmployeeCreditsTab({
   const openAction = (type: CreditActionType, credit: Credit) =>
     setAction({ type, credit });
 
-  const reload = () => actionRef.current?.reload();
+  const reload = () => {
+    actionRef.current?.reload();
+  };
 
   const columns = getCreditColumns({
     canOpenEmployee: false,
@@ -50,6 +54,7 @@ export default function EmployeeCreditsTab({
     canDelete: can(PERMISSIONS.HR.CREDITS.DELETE),
     showEmployeeFilter: false,
     showEmployeeColumn: false,
+    onView: setDetailCredit,
     onEdit: openEdit,
     onAction: openAction,
   });
@@ -95,6 +100,20 @@ export default function EmployeeCreditsTab({
         action={action}
         onClose={() => setAction(null)}
         onSuccess={reload}
+      />
+
+      <CreditDrawer
+        open={detailCredit !== undefined}
+        credit={detailCredit}
+        canEdit={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        canPayOff={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        canCancel={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        onClose={() => setDetailCredit(undefined)}
+        onEdit={(credit) => {
+          setDetailCredit(undefined);
+          openEdit(credit);
+        }}
+        onAction={openAction}
       />
     </>
   );
