@@ -58,6 +58,18 @@ export const changelog: ChangelogRelease[] = [
           "Added employee overview stat cards for current debt, current purchases, working hours, remaining vacation days, and available purchase amount.",
       },
       {
+        type: "changed",
+        module: "HR",
+        description:
+          "Formatted employee working-hours values as hours and minutes, for example 2h 50min.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Added dynamic working-hours status with green Ahead, red Behind, and neutral On states.",
+      },
+      {
         type: "added",
         module: "Finance",
         description:

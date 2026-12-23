@@ -22,6 +22,7 @@ import { updatePurchaseLimit } from "@/services/hr";
 import type { Employee } from "@/types/hr";
 import { PERMISSIONS } from "../../../../../../config/permissions";
 import { StatCard } from "@/components/StatCard";
+import { formatDecimalHours } from "@/utils/formatDuration";
 
 type Props = {
   employee: Employee;
@@ -65,6 +66,22 @@ export default function EmployeeOverviewTab({
     currentPurchases != null && Number.isFinite(currentPurchases)
       ? Math.max(0, purchaseLimitValue - currentPurchases)
       : null;
+  const workingHoursStatus =
+    workingHours == null
+      ? "Unavailable"
+      : workingHours < 0
+        ? "Behind"
+        : workingHours > 0
+          ? "Ahead"
+          : "On";
+  const workingHoursColor =
+    workingHours == null
+      ? "#8c8c8c"
+      : workingHours < 0
+        ? "#ff4d4f"
+        : workingHours > 0
+          ? "#52c41a"
+          : "#8c8c8c";
 
   const usdPrefix = "$";
 
@@ -116,12 +133,15 @@ export default function EmployeeOverviewTab({
         </div>
         <div style={{ flex: "1 1 220px", minWidth: 220 }}>
           <StatCard
-            title="Working hours"
-            value={Number.isFinite(workingHours ?? NaN) ? workingHours ?? undefined : undefined}
-            suffix="h"
-            precision={2}
+            title={workingHoursStatus}
+            value={
+              Number.isFinite(workingHours ?? NaN)
+                ? formatDecimalHours(workingHours as number)
+                : undefined
+            }
             icon={<ClockCircleOutlined />}
-            color={workingHours != null && workingHours < 0 ? "#fa8c16" : "#52c41a"}
+            color={workingHoursColor}
+            valueStyle={{ color: workingHoursColor }}
           />
         </div>
         <div style={{ flex: "1 1 220px", minWidth: 220 }}>
