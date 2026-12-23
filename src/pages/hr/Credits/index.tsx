@@ -11,6 +11,7 @@ import { getCredits } from "@/services/hr";
 import type { Credit, CreditFilters } from "@/types/hr";
 import { getCreditColumns } from "./creditColumns";
 import CreditFormModal from "./CreditFormModal";
+import CreditDrawer from "./CreditDrawer";
 import {
   CreditActionModals,
   type CreditAction,
@@ -24,6 +25,7 @@ export default function CreditsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingCredit, setEditingCredit] = useState<Credit>();
   const [action, setAction] = useState<CreditAction | null>(null);
+  const [detailCredit, setDetailCredit] = useState<Credit>();
 
   const openCreate = () => {
     setEditingCredit(undefined);
@@ -38,7 +40,9 @@ export default function CreditsPage() {
   const openAction = (type: CreditActionType, credit: Credit) =>
     setAction({ type, credit });
 
-  const reload = () => actionRef.current?.reload();
+  const reload = () => {
+    actionRef.current?.reload();
+  };
 
   // TODO: de revizuit daca este nevoie can(PERMISSIONS.HR.CREDITS.UPDATE) pentru canPayOff si canCancel
   const columns = getCreditColumns({
@@ -47,6 +51,7 @@ export default function CreditsPage() {
     canPayOff: can(PERMISSIONS.HR.CREDITS.UPDATE),
     canCancel: can(PERMISSIONS.HR.CREDITS.UPDATE),
     canDelete: can(PERMISSIONS.HR.CREDITS.DELETE),
+    onView: setDetailCredit,
     onEdit: openEdit,
     onAction: openAction,
   });
@@ -86,6 +91,20 @@ export default function CreditsPage() {
         action={action}
         onClose={() => setAction(null)}
         onSuccess={reload}
+      />
+
+      <CreditDrawer
+        open={detailCredit !== undefined}
+        credit={detailCredit}
+        canEdit={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        canPayOff={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        canCancel={can(PERMISSIONS.HR.CREDITS.UPDATE)}
+        onClose={() => setDetailCredit(undefined)}
+        onEdit={(credit) => {
+          setDetailCredit(undefined);
+          openEdit(credit);
+        }}
+        onAction={openAction}
       />
     </PageContainer>
   );

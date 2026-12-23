@@ -77,6 +77,18 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         type: "added",
+        module: "HR",
+        description:
+          "Added a credit details drawer with full credit information, monthly repartitions, comments, and pay-off or cancel actions.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Simplified the credits table to show ID, employee, credit amount, start month, status, and actions.",
+      },
+      {
+        type: "added",
         module: "Finance",
         description:
           "Added a shared ProFormPercent component for percentage fields in rule and rule-target forms.",

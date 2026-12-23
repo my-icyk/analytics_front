@@ -5,6 +5,7 @@ import {
   CheckCircleOutlined,
   DeleteOutlined,
   EditOutlined,
+  EyeOutlined,
   StopOutlined,
 } from "@ant-design/icons";
 
@@ -17,6 +18,13 @@ import type { CreditActionType } from "./ActionModals";
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
+});
+
+const usdWhole = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 const statusColorMap: Record<Credit["status"], string> = {
@@ -34,6 +42,7 @@ type Options = {
   canDelete: boolean;
   showEmployeeFilter?: boolean;
   showEmployeeColumn?: boolean;
+  onView: (credit: Credit) => void;
   onEdit: (credit: Credit) => void;
   onAction: (type: CreditActionType, credit: Credit) => void;
 };
@@ -46,6 +55,7 @@ export const getCreditColumns = ({
   canDelete,
   showEmployeeFilter = true,
   showEmployeeColumn = true,
+  onView,
   onEdit,
   onAction,
 }: Options): ProColumns<Credit>[] => [
@@ -86,30 +96,20 @@ export const getCreditColumns = ({
     render: (_, record) => usd.format(Number(record.credit_amount)),
   },
   {
-    title: "Months",
-    dataIndex: "nr_months",
-    search: false,
-    sorter: true,
-  },
-  {
-    title: "Start",
+    title: "Start Month",
     dataIndex: "start_month",
     search: false,
     sorter: true,
     render: (_, credit) => dayjs(credit.start_month).format("MMM YYYY"),
   },
   {
-    title: "Paid Off",
-    dataIndex: "paid_off_on",
+    title: "Monthly Payment",
     search: false,
+    align: "right",
     render: (_, credit) =>
-      credit.paid_off_on ? dayjs(credit.paid_off_on).format("MMM YYYY") : "",
-  },
-  {
-    title: "Comments",
-    dataIndex: "comments",
-    search: false,
-    ellipsis: true,
+      credit.nr_months > 0
+        ? usdWhole.format(Number(credit.credit_amount) / credit.nr_months)
+        : "-",
   },
   {
     title: "Status",
@@ -141,6 +141,13 @@ export const getCreditColumns = ({
 
       return (
         <Space size="small">
+          <Button
+            type="text"
+            size="small"
+            icon={<EyeOutlined />}
+            onClick={() => onView(credit)}
+            title="View details"
+          />
           {isActive && canEdit && (
             <Button
               type="text"
