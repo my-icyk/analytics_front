@@ -55,6 +55,23 @@ export function EmployeeStatsCards({ stats, purchaseLimit }: Props) {
       ? Math.max(0, purchaseLimitNumber - currentPurchases)
       : null;
 
+  const debtStatus =
+    currentDebt == null
+      ? "Unavailable"
+      : currentDebt > 0
+        ? "Payable"
+        : currentDebt < 0
+          ? "Advance"
+          : "Settled";
+  const debtColor =
+    currentDebt == null
+      ? "#8c8c8c"
+      : currentDebt > 0
+        ? "#ff4d4f"
+        : currentDebt < 0
+          ? "#52c41a"
+          : "#8c8c8c";
+
   const workingHoursStatus =
     workingHours == null
       ? "Unavailable"
@@ -76,12 +93,13 @@ export function EmployeeStatsCards({ stats, purchaseLimit }: Props) {
     <Flex gap={16} wrap>
       <div style={{ flex: "1 1 220px", minWidth: 220 }}>
         <StatCard
-          title="Current debt"
-          value={currentDebt ?? undefined}
+          title={debtStatus}
+          value={currentDebt != null ? Math.abs(currentDebt) : undefined}
           prefix="$"
           precision={2}
           icon={<DollarOutlined />}
-          color="#cf1322"
+          color={debtColor}
+          valueStyle={{ color: debtColor }}
         />
       </div>
       <div style={{ flex: "1 1 220px", minWidth: 220 }}>
