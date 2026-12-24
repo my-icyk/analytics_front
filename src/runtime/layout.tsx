@@ -6,6 +6,7 @@ import { LOGIN_PATH } from "@/constants/app";
 import { getLoginUrl } from "@/utils/navigation";
 import { UserOutlined } from "@ant-design/icons";
 import { Typography } from "antd";
+import { PERMISSIONS } from "../../config/permissions";
 
 /**
  * The frame around every page (sidebar, header, footer) AND the login guard.
@@ -18,6 +19,9 @@ import { Typography } from "antd";
  */
 export const buildLayout: RunTimeLayoutConfig = ({ initialState }) => {
   const currentUser = initialState?.currentUser;
+  const canOpenChangelog =
+    currentUser?.is_admin === true ||
+    currentUser?.permissions.includes(PERMISSIONS.APP.CHANGELOG.READ) === true;
 
   return {
     layout: "mix", // header on top + sider menu below it
@@ -26,9 +30,20 @@ export const buildLayout: RunTimeLayoutConfig = ({ initialState }) => {
     footerRender: () => <Footer />,
 
     actionsRender: () => [
-      <Typography.Text key="version" type="secondary" style={{ fontSize: 12 }}>
-        v{APP_VERSION}
-      </Typography.Text>,
+      canOpenChangelog ? (
+        <Typography.Link
+          key="version"
+          type="secondary"
+          style={{ fontSize: 12 }}
+          onClick={() => history.push("/changelog")}
+        >
+          v{APP_VERSION}
+        </Typography.Link>
+      ) : (
+        <Typography.Text key="version" type="secondary" style={{ fontSize: 12 }}>
+          v{APP_VERSION}
+        </Typography.Text>
+      ),
     ],
 
     avatarProps: currentUser

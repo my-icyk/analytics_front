@@ -18,6 +18,31 @@ export type ChangelogRelease = {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: "1.1.1",
+    date: "24.12.2026",
+    title: "Changelog Navigation",
+    changes: [
+      {
+        type: "removed",
+        module: "App",
+        description:
+          "Removed Changelog from the sidebar navigation.",
+      },
+      {
+        type: "added",
+        module: "App",
+        description:
+          "Added access to Changelog from the application version displayed in the top bar.",
+      },
+      {
+        type: "changed",
+        module: "App",
+        description:
+          "Restricted the top-bar Changelog link to admins and users with changelog read permission.",
+      },
+    ],
+  },
+  {
     version: "1.1.0",
     date: "2026-12-23",
     title: "Credit Details and Employee Statistics",
