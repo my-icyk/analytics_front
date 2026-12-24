@@ -76,6 +76,18 @@ export const changelog: ChangelogRelease[] = [
           "Added employee statistics to My Profile and extracted the five stat cards into a reusable component shared with Employee Details.",
       },
       {
+        type: "changed",
+        module: "HR",
+        description:
+          "Grouped employee statistics into Financial and Time & Leave sections.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated the current-debt card to show absolute amounts with Payable, Advance, or Settled status and matching colors.",
+      },
+      {
         type: "added",
         module: "HR",
         description:

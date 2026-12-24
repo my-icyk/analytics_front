@@ -5,7 +5,7 @@ import {
   ShoppingOutlined,
   WalletOutlined,
 } from "@ant-design/icons";
-import { Flex } from "antd";
+import { Flex, Typography } from "antd";
 
 import { StatCard } from "@/components/StatCard";
 import type { EmployeeStats } from "@/types/hr";
@@ -90,61 +90,76 @@ export function EmployeeStatsCards({ stats, purchaseLimit }: Props) {
           : "#8c8c8c";
 
   return (
-    <Flex gap={16} wrap>
-      <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-        <StatCard
-          title={debtStatus}
-          value={currentDebt != null ? Math.abs(currentDebt) : undefined}
-          prefix="$"
-          precision={2}
-          icon={<DollarOutlined />}
-          color={debtColor}
-          valueStyle={{ color: debtColor }}
-        />
-      </div>
-      <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-        <StatCard
-          title="Current purchases"
-          value={currentPurchases ?? undefined}
-          prefix="$"
-          precision={2}
-          icon={<ShoppingOutlined />}
-          color="#1677ff"
-        />
-      </div>
-      <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-        <StatCard
-          title={workingHoursStatus}
-          value={
-            workingHours != null
-              ? formatDecimalHours(workingHours)
-              : undefined
-          }
-          icon={<ClockCircleOutlined />}
-          color={workingHoursColor}
-          valueStyle={{ color: workingHoursColor }}
-        />
-      </div>
-      <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-        <StatCard
-          title="Remaining vacation"
-          value={remainingVacationDays ?? undefined}
-          suffix="days"
-          precision={0}
-          icon={<CalendarOutlined />}
-          color="#722ed1"
-        />
-      </div>
-      <div style={{ flex: "1 1 220px", minWidth: 220 }}>
-        <StatCard
-          title="Available for purchase"
-          value={availableForPurchase ?? undefined}
-          prefix="$"
-          precision={2}
-          icon={<WalletOutlined />}
-          color="#13c2c2"
-        />
-      </div>
+    <Flex vertical gap={24}>
+      <section>
+        <Typography.Title level={5} style={{ marginBottom: 12 }}>
+          Financial
+        </Typography.Title>
+        <Flex gap={16} wrap>
+          <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+            <StatCard
+              title={debtStatus}
+              value={currentDebt != null ? Math.abs(currentDebt) : undefined}
+              prefix="$"
+              precision={2}
+              icon={<DollarOutlined />}
+              color={debtColor}
+              valueStyle={{ color: debtColor }}
+            />
+          </div>
+          <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+            <StatCard
+              title="Current purchases"
+              value={currentPurchases ?? undefined}
+              prefix="$"
+              precision={2}
+              icon={<ShoppingOutlined />}
+              color="#1677ff"
+            />
+          </div>
+          <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+            <StatCard
+              title="Available for purchase"
+              value={availableForPurchase ?? undefined}
+              prefix="$"
+              precision={2}
+              icon={<WalletOutlined />}
+              color="#13c2c2"
+            />
+          </div>
+        </Flex>
+      </section>
+
+      <section>
+        <Typography.Title level={5} style={{ marginBottom: 12 }}>
+          Time & Leave
+        </Typography.Title>
+        <Flex gap={16} wrap>
+          <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+            <StatCard
+              title={workingHoursStatus}
+              value={
+                workingHours != null
+                  ? formatDecimalHours(workingHours)
+                  : undefined
+              }
+              icon={<ClockCircleOutlined />}
+              color={workingHoursColor}
+              valueStyle={{ color: workingHoursColor }}
+            />
+          </div>
+          <div style={{ flex: "1 1 220px", minWidth: 220 }}>
+            <StatCard
+              title="Remaining vacation"
+              value={remainingVacationDays ?? undefined}
+              suffix="days"
+              precision={0}
+              icon={<CalendarOutlined />}
+              color="#722ed1"
+            />
+          </div>
+        </Flex>
+      </section>
     </Flex>
   );
 }
