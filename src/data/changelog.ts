@@ -23,6 +23,61 @@ export type ChangelogRelease = {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: "1.1.0",
+    date: "2026-12-24",
+    title: "Credit Details and Employee Statistics",
+    changes: [
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added a credit details drawer with full credit information, repartitions, comments, and pay-off or cancel actions.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated credit repartitions to remain in a table and changed credit details to a one-column layout.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added a rounded monthly-payment calculation to the credits table and repartition drawer.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Simplified the credits table to show ID, employee, credit amount, monthly payment, start month, status, and actions.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Grouped employee statistics into Financial and Time & Leave sections.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Updated the current-debt card to show absolute amounts with Payable, Advance, or Settled status and matching colors.",
+      },
+      {
+        type: "added",
+        module: "HR",
+        description:
+          "Added links from employee names to the Employee Details page.",
+      },
+      {
+        type: "changed",
+        module: "HR",
+        description:
+          "Synchronized the employee search filter with the search URL parameter.",
+      },
+    ],
+  },
+  {
     version: "1.0.9",
     date: "2026-12-17",
     title: "Employee Detail Enhancements",
@@ -74,18 +129,6 @@ export const changelog: ChangelogRelease[] = [
         module: "HR",
         description:
           "Added employee statistics to My Profile and extracted the five stat cards into a reusable component shared with Employee Details.",
-      },
-      {
-        type: "added",
-        module: "HR",
-        description:
-          "Added a credit details drawer with full credit information, monthly repartitions, comments, and pay-off or cancel actions.",
-      },
-      {
-        type: "changed",
-        module: "HR",
-        description:
-          "Simplified the credits table to show ID, employee, credit amount, start month, status, and actions.",
       },
       {
         type: "added",

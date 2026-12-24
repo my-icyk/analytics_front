@@ -1,8 +1,11 @@
 import type { ProColumns } from "@ant-design/pro-components";
 import { ViewActionButton } from "@/components/TableActions/ViewActionButton";
+import { PermissionLink } from "@/components/PermissionLink";
 import type { Employee } from "@/types/hr";
 
-export const getEmployeeColumns = (): ProColumns<Employee>[] => {
+export const getEmployeeColumns = (
+  canOpenDetails: boolean,
+): ProColumns<Employee>[] => {
   return [
     {
       title: "ID",
@@ -14,6 +17,14 @@ export const getEmployeeColumns = (): ProColumns<Employee>[] => {
       dataIndex: "name",
       search: false,
       sorter: true,
+      render: (_, employee) => (
+        <PermissionLink
+          to={`/hr/employees/${employee.id}`}
+          canAccess={canOpenDetails}
+        >
+          {employee.name}
+        </PermissionLink>
+      ),
     },
     {
       title: "Search",
