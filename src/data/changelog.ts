@@ -1,12 +1,7 @@
 export type ChangeType = "added" | "changed" | "fixed" | "removed";
 
 type ModuleType =
-  | "App"
-  | "Finance"
-  | "Administration"
-  | "Deployment"
-  | "Authentication"
-  | "HR";
+  "App" | "Finance" | "Administration" | "Deployment" | "Authentication" | "HR";
 
 export type ChangelogEntry = {
   type: ChangeType;
@@ -24,7 +19,7 @@ export type ChangelogRelease = {
 export const changelog: ChangelogRelease[] = [
   {
     version: "1.1.0",
-    date: "2026-12-24",
+    date: "2026-12-23",
     title: "Credit Details and Employee Statistics",
     changes: [
       {
