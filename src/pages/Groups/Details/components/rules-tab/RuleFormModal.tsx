@@ -3,11 +3,12 @@ import {
   ProFormDatePicker,
   ProFormDependency,
   ProFormDigit,
+  ProFormSelect,
   ProFormText,
 } from "@ant-design/pro-components";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import type { Rule, RuleCreate } from "@/types/rules";
+import { TARGET_KIND_OPTIONS, type Rule, type RuleCreate } from "@/types/rules";
 import { ProFormPercent } from "@/components/form/ProFormPercent";
 
 type Props = {
@@ -41,6 +42,7 @@ export default function RuleFormModal({
                 ? (dayjs(initialValues.valid_to) as unknown as string)
                 : undefined,
               percent_value: Number(initialValues.percent_value),
+              target_kind: initialValues.target_kind,
             }
           : {}
       }
@@ -81,6 +83,14 @@ export default function RuleFormModal({
       </ProFormDependency>
 
       <ProFormPercent name="percent_value" />
+
+      <ProFormSelect
+        name="target_kind"
+        label="Target Kind"
+        options={TARGET_KIND_OPTIONS}
+        initialValue="SALES"
+        rules={[{ required: true, message: "Select a target kind" }]}
+      />
     </ModalForm>
   );
 }

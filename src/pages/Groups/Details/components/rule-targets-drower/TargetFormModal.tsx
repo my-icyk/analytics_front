@@ -49,6 +49,10 @@ export default function TargetFormModal({
       }
       onFinish={async ({ group_id, allocation_type, percent_value }) => {
         try {
+          if (!Number.isInteger(group_id) || group_id <= 0) {
+            return false;
+          }
+
           // Build the payload explicitly: no leftover `group` object, and
           // PROPORTIONAL always sends null even if a value was typed before.
           await onSubmit({
@@ -72,7 +76,9 @@ export default function TargetFormModal({
         debounceTime={300}
         request={({ keyWords }) => lookupGroups(keyWords ?? "")}
         fieldProps={{ labelInValue: true }}
-        transform={(v) => ({ group_id: Number(v.value) })}
+        transform={(v) =>
+          v?.value == null ? {} : { group_id: Number(v.value) }
+        }
         rules={[{ required: true, message: "Select a group" }]}
       />
 

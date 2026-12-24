@@ -39,9 +39,15 @@ export default function TargetsDrawer({
     data: targets = [],
     loading,
     refresh,
-  } = useRequest(() => getTargets(groupId, ruleId!), {
-    ready: ruleId !== undefined, // don't fetch while the drawer is closed
-    refreshDeps: [groupId, ruleId],
+  } = useRequest(() => {
+    if (!open || ruleId == null) {
+      return Promise.resolve([]);
+    }
+
+    return getTargets(groupId, ruleId);
+  }, {
+    ready: open && ruleId !== undefined,
+    refreshDeps: [open, groupId, ruleId],
   });
 
   const modal = useEditModal<Target>();
@@ -96,12 +102,17 @@ export default function TargetsDrawer({
       : `${summary.remaining}% not allocated`,
   ].join(" · ");
 
+  const closeDrawer = () => {
+    modal.close();
+    onClose();
+  };
+
   return (
     <Drawer
       title={rule ? `Targets: ${rule.name}` : "Targets"}
       width="min(800px, 100vw)"
       open={open}
-      onClose={onClose}
+      onClose={closeDrawer}
       destroyOnHidden
     >
       <Alert

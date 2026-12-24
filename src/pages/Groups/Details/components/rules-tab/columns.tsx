@@ -6,7 +6,7 @@ import {
   dateSorterNullAsMax,
   dateSorter,
 } from "@/utils/sorters";
-import { Button, Tooltip } from "antd";
+import { Button, Tag, Tooltip } from "antd";
 import { ApartmentOutlined } from "@ant-design/icons";
 import { DeleteActionButton } from "@/components/DeleteActionButton";
 import { EditActionButton } from "@/components/EditActionButton";
@@ -49,6 +49,22 @@ export const getColumns = (
       sorter: numberSorter<Rule>("percent_value"),
       valueType: "digit",
       render: (_, record) => `${Number(record.percent_value).toFixed(2)}%`,
+    },
+    {
+      title: "Target Kind",
+      dataIndex: "target_kind",
+      key: "target_kind",
+      search: false,
+      valueType: "select",
+      valueEnum: {
+        COST: { text: "Cost" },
+        SALES: { text: "Sales" },
+      },
+      render: (_, record) => (
+        <Tag color={record.target_kind === "COST" ? "blue" : "green"}>
+          {record.target_kind === "COST" ? "Cost" : "Sales"}
+        </Tag>
+      ),
     },
     {
       title: "Actions",
