@@ -138,6 +138,7 @@ export default [
     path: "/changelog",
     name: "Changelog",
     icon: "history",
+    hideInMenu: true,
     component: "./admin/Changelog",
     access: PERMISSIONS.APP.CHANGELOG.READ,
   },

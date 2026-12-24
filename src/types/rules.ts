@@ -1,24 +1,37 @@
+export type TargetKind = "COST" | "SALES";
+
+export const TARGET_KIND_OPTIONS: {
+  value: TargetKind;
+  label: string;
+}[] = [
+  { value: "COST", label: "Cost" },
+  { value: "SALES", label: "Sales" },
+];
+
 export type Rule = {
   id: number;
   name: string;
   group_name: string;
   valid_from: string;
-  valid_to: string;
+  valid_to: string | null;
   percent_value: string;
+  target_kind: TargetKind;
 };
 
 export type RuleCreate = {
   name: string;
   valid_from: string;
-  valid_to: string;
+  valid_to: string | null;
   percent_value: string;
+  target_kind: TargetKind;
 };
 
 export type RuleUpdate = {
   name?: string;
   valid_from?: string;
-  valid_to?: string;
+  valid_to?: string | null;
   percent_value?: string;
+  target_kind?: TargetKind;
 };
 
 export type AllocationType = "FIXED" | "PROPORTIONAL";
